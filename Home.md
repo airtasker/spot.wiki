@@ -1,1 +1,3 @@
-Welcome to the spot wiki!
+For more details please look at:
+
+[Available Methods](#Spot-available-methods)
