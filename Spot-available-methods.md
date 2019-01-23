@@ -5,69 +5,98 @@ Define an API. This is required and must only be defined once:
 ```TypeScript
 import { api } from "@airtasker/spot";
 
+/** My really cool API */
 @api({
-  name: "My API",
-  description: "My really cool API"
+  name: "My API"
 })
 class MyAPI {}
 ```
 
-| Field         | Description                           |
-| ------------- | ------------------------------------- |
-| `name`        | (**required**) Name of the API        |
-| `description` | (**required**) Description of the API |
+| Field  | Description                    |
+| ------ | ------------------------------ |
+| `name` | (**required**) Name of the API |
 
 ## `@endpoint`
 
 Define a HTTP endpoint for the API. An endpoint describes a particular HTTP action on a URL path:
 
 ```TypeScript
-import { endpoint, header, pathParam, queryParam, request, response, specificError } from "@airtasker/spot";
+import { endpoint, request, response, defaultResponse, headers, pathParams, queryParams, body } from "@airtasker/spot";
 
-class MyUserEndpoints {
-  // GET /users expects a mandatory `search_term` query parameter and returns a list of users.
-  @endpoint({
-    method: "GET",
-    path: "/users",
-    description: "Retrieve all users",
-    tags: ["Users"]
-  })
-  getUsers(@queryParam({ description: "Search term" }) search_term: Optional<string>): UserResponse[] {
-    return response();
-  }
+/** Retrieve all users */
+@endpoint({
+  method: "GET",
+  path: "/users",
+  tags: ["Users"]
+})
+class GetUsers {
+  @request
+  request(
+    @queryParams
+    queryParams: {
+      search?: string
+    }
+  ) {}
 
-  // GET /users/:id returns a user by their unique identifier.
-  @endpoint({
-    method: "GET",
-    path: "/users/:id",
-    description: "Get user by id",
-    tags: ["Users"]
-  })
-  getUser(@pathParam({ description: "Unique user identifier" }) id: string): UserResponse {
-    return response();
-  }
+  @response({ status: 200 })
+  response(@body body: UserListResponse) {}
+}
 
-  // POST /users creates a user, expecting an authorization token to be present.
-  @endpoint({
-    method: "POST",
-    path: "/users",
-    description: "Create a user",
-    tags: ["Users"]
-  })
-  @specificError<ApiErrorResponse>({
-    name: "unauthorized",
-    statusCode: 401
-  })
-  createUser(
-    @request req: CreateUserRequest,
-    @header({
-      name: "Authorization",
-      description: "This is the authorization token"
-    })
-    authToken: Optional<string>
-  ): CreateUserResponse {
-    return response();
-  }
+/** Retrieve a user by their unique identifier */
+@endpoint({
+  method: "GET",
+  path: "/users/:id",
+  tags: ["Users"]
+})
+class GetUser {
+  @request
+  request(
+    @pathParams: {
+      /** Unique user identifier */
+      id: string;
+    }
+  ) {}
+
+  @response({ status: 200 })
+  successResponse(@body body: UserResponse) {}
+
+  @response({ status: 404 })
+  notfoundResponse(@body body: ApiErrorResponse) {}
+}
+
+/** Create a user */
+@endpoint({
+  method: "POST",
+  path: "/users",
+  tags: ["Users"]
+})
+class CreateUser {
+  @request
+  request(
+    @headers
+    headers: {
+      /** The authorization token */
+      "Authorization": string
+    },
+    @body body: CreateUserRequest
+  ) {}
+
+  @response({ status: 201 })
+  successResponse(
+    @headers
+    headers: {
+      "Location": string
+    },
+    @body body: UserResponse
+  ) {}
+
+  @response({ status: 401 })
+  unauthorizedResponse(
+    @body body: ApiErrorResponse
+  )
+
+  @defaultResponse
+  defaultResponse(@body body: ApiErrorResponse) {}
 }
 
 interface User {
@@ -83,51 +112,174 @@ interface CreateUserRequest {
   lastName: string;
 }
 
-interface CreateUserResponse {
-  success: boolean;
-}
-
 interface ApiErrorResponse {
   message: string;
 }
 ```
 
-| Field                | Default            | Description                                              |
-| -------------------- | ------------------ | -------------------------------------------------------- |
-| `method`             |                    | (**required**) [HTTP method](#suppported-http-methods)   |
-| `path`               |                    | (**required**) URL path                                  |
-| `description`        | `""`               | Description of the endpoint                              |
-| `requestContentType` | `application/json` | Content type of the request body                         |
-| `successStatusCode`  | `200`              | HTTP status code for a successful response               |
-| `tags`               |                    | List of tags used for endpoint grouping in documentation |
+| Field    | Description                                              |
+| -------- | -------------------------------------------------------- |
+| `method` | (**required**) [HTTP method](#suppported-http-methods)   |
+| `path`   | (**required**) URL path                                  |
+| `tags`   | List of tags used for endpoint grouping in documentation |
 
 ### `@request`
 
-Define a request body for requests that require one. This is commonly used for `POST` and `PUT` requests and is not allowed for `GET` requests:
+Define a request for endpoints that require headers, path params, query params or request bodies:
 
 ```TypeScript
-class MyUserEndpoints {
-  //...
-  @endpoint({
-    method: "POST",
-    path: "/users"
-  })
-  createUser(
-    @request req: CreateUserRequest
-  ): UserResponse {
-    return response();
-  }
+import { endpoint, request, headers, pathParams, queryParams, body } from "@airtasker/spot";
 
-  @endpoint({
-    method: "PUT",
-    path: "/users/:id"
-  })
-  updateUser(
-    @pathParam({ description: "User unique identifier" }) id: string,
-    @request req: UpdateUserRequest
-  ): UserResponse {
-    return response();
-  }
+@endpoint({
+  method: "POST",
+  path: "/company/:companyId/users"
+})
+class CreateUser {
+  @request
+  request(
+    @headers
+    headers: {
+      "Authorization": string
+    },
+    @pathParams
+    pathParams: {
+      companyId: string
+    },
+    @body body: CreateUserRequest
+  ) {}
+  //...
+}
+
+@endpoint({
+  method: "GET",
+  path: "/users"
+})
+class GetUsers {
+  @request
+  request(
+    @queryParams
+    queryParams: {
+      search?: string
+    }
+  ) {}
+  //...
+}
+
+interface CreateUserRequest {
+  firstName: string;
+  lastName: string;
+}
+```
+
+### `@headers`
+
+Define request or response headers:
+
+```TypeScript
+
+import { endpoint, request, response, headers, Integer } from "@airtasker/spot";
+
+@endpoint({
+  method: "GET",
+  path: "/users"
+})
+class GetUsers {
+  @request
+  request(
+    @headers
+    headers: {
+      "Authorization": string,
+      "Accept-Encoding": string
+    }
+  ) {}
+
+  @response({ status: 200 })
+  response(
+    @headers
+    headers: {
+      "Age": Integer
+    }
+    //...
+  ) {}
+  //...
+}
+```
+
+### `@pathParams`
+
+Define path parameters that appear in the `path` provided in `@endpoint()`. For example if the path is `/users/:id`, the endpoint method must define a matching property within the `@pathParams` decorated argument:
+
+```TypeScript
+import { endpoint, request, pathParams } from "@airtasker/spot";
+
+@endpoint({
+  method: "GET",
+  path: "/users/:id"
+})
+class GetUser {
+  @request
+  request(
+    @pathParams
+    pathParams: {
+      id: string
+    }
+    //...
+  ) {}
+  //...
+}
+```
+
+**Note**: the name of the property must match the name of the path parameter.
+
+| Field         | Description                       |
+| ------------- | --------------------------------- |
+| `description` | Description of the path parameter |
+
+### `@queryParams`
+
+Define query parameters:
+
+```TypeScript
+import { endpoint, request, queryParams } from "@airtasker/spot";
+
+@endpoint({
+  method: "GET",
+  path: "/users"
+})
+class GetUsers {
+  @request
+  request(
+    @queryParams
+    queryParams: {
+      search?: string
+    }
+    //...
+  ) {}
+  //...
+}
+```
+
+### `@response`
+
+Define a known response for the endpoint. Responses are identified by their HTTP status code. `@response` can be used multiple times to define multiple responsees:
+
+```TypeScript
+import { endpoint, request, response, body } from "@airtasker/spot";
+
+@endpoint({
+  method: "POST",
+  path: "/users"
+})
+class CreateUser {
+  @request
+  resquest(@body body: CreateUserRequest)
+
+  @response({ status: 201 })
+  successResponse(@body body: UserResponse) {}
+
+  @response({ status: 400 })
+  badRequestResponse(@body body: ApiError) {}
+
   //...
 }
 
@@ -136,153 +288,75 @@ interface CreateUserRequest {
   lastName: string;
 }
 
-interface UpdateUserRequest {
+interface UserResponse {
+  firstName: string;
   lastName: string;
+  role: string;
+}
+
+interface ApiError {
+  message: string;
 }
 ```
 
-### `@header`
+| Field    | Description                                   |
+| -------- | --------------------------------------------- |
+| `status` | (**required**) HTTP status code for the error |
 
-Define a request header. `@header` can be used multiple times to define multiple headers:
+### `@defaultResponse`
 
-```TypeScript
-  //...
-  @endpoint({
-    method: "POST",
-    path: "/users",
-    description: "Create a user"
-  })
-  createUser(
-    @request req: CreateUserRequest,
-    @header({
-      name: "Authorization",
-      description: "This is the authorization token"
-    })
-    authToken: Optional<string>
-  ): CreateUserResponse {
-    return response();
-  }
-  //...
-```
-
-| Field         | Description                       |
-| ------------- | --------------------------------- |
-| `name`        | (**required**) Name of the header |
-| `description` | Description of the header         |
-
-### `@pathParam`
-
-Define path parameters that appear in the `path` provided in `@endpoint()`. For example if the path is `/users/:id`, the endpoint method must define a matching argument with `@pathParam() id: string`::
+Define a default response for the endpoint. The default response represents the default format of a response when no other specific `@response` is matched (by status code). This can only be used once for an `@endpoint`:
 
 ```TypeScript
+import { endpoint, request, response, defaultResponse, body } from "@airtasker/spot";
+
+@endpoint({
+  method: "POST",
+  path: "/users"
+})
+class CreateUser {
+  @request
+  resquest(@body body: CreateUserRequest)
+
+  @response({ status: 201 })
+  successResponse(@body body: UserResponse) {}
+
+  @defaultResponse
+  defaultResponse(@body body: ApiError) {}
+
   //...
-  @endpoint({
-    method: "GET",
-    path: "/users/:id",
-    description: "Get user by id"
-  })
-  getUser(@pathParam({ description: "Unique user identifier" }) id: string): UserResponse {
-    return response();
-  }
-  //...
-```
+}
 
-**Note**: the name of the argument must match the name of the path parameter.
+interface CreateUserRequest {
+  firstName: string;
+  lastName: string;
+}
 
-| Field         | Description                       |
-| ------------- | --------------------------------- |
-| `description` | Description of the path parameter |
+interface UserResponse {
+  firstName: string;
+  lastName: string;
+  role: string;
+}
 
-### `@queryParam`
-
-Define query parameters. `@queryParam` can be used multiple times to define multiple query parameters:
-
-```TypeScript
-  //...
-  @endpoint({
-    method: "GET",
-    path: "/users",
-    description: "Retrieve all users"
-  })
-  getUsers(@queryParam({ name: "search-term", description: "Search term" }) search_term: Optional<string>): UserResponse[] {
-    return response();
-  }
-  //...
-```
-
-**Note**: the name of the argument must match the name of the query parameter.
-
-| Field         | Description                        |
-| ------------- | ---------------------------------- |
-| `name`        | Name of the query parameter        |
-| `description` | Description of the query parameter |
-
-### `@specificError<T>`
-
-Define a known error for the endpoint. `@specificError` can be used multiple times to define multiple errors. `T` must be replaced with the response type when the error occurs, for example `@specificError<UnauthorizedErrorResponse>`:
-
-```TypeScript
-  //...
-  @endpoint({
-    method: "POST",
-    path: "/users",
-    description: "Create a user"
-  })
-  @specificError<UnauthorizedErrorResponse>({
-    name: "unauthorized",
-    statusCode: 401
-  })
-  createUser(
-    //...
-  ): CreateUserResponse {
-    return response();
-  }
-  //...
-```
-
-| Field        | Description                                   |
-| ------------ | --------------------------------------------- |
-| `name`       | (**required**) Name of the error              |
-| `statusCode` | (**required**) HTTP status code for the error |
-
-### `@genericError<T>`
-
-Define a default error for the endpoint. This can only be used once for an `@endpoint`. `T` must be replaced with the response type when the error occurs, for example `@genericError<ApiErrorResponse>`:
-
-```TypeScript
-  //...
-  @endpoint({
-    method: "POST",
-    path: "/users",
-    description: "Create a user"
-  })
-  @genericError<ApiErrorResponse>()
-  createUser(
-    //...
-  ): CreateUserResponse {
-    return response();
-  }
-  //...
+interface ApiError {
+  message: string;
+}
 ```
 
 ## Matcher Types
 
-| Type          | Description                                                                                             | Example                                                |
-| ------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `string`      | A string value                                                                                          | `name: string`                                         |
-| `number`      | A number value                                                                                          | `numPencils: number`                                   |
-| `Int32`       | A 32-bit integer                                                                                        | `age: Int32`                                           |
-| `Int64`       | A 64-bit integer                                                                                        | `numAtoms: Int64`                                      |
-| `Float`       | A 32-bit floating point number                                                                          | `weight: Float`                                        |
-| `Double`      | A 64-bit floating point number                                                                          | `price: Double`                                        |
-| `boolean`     | A boolean value                                                                                         | `isAdmin: boolean`                                     |
-| `Date`        | [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) string representation of a date      | `dateOfBirth: Date`                                    |
-| `DateTime`    | [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) string representation of a date-time | `createdAt: DateTime`                                  |
-| Constant      | An exact value                                                                                          | `role: "admin"`                                        |
-| `Optional<T>` | An optional value                                                                                       | `role: Optional<string>`                               |
-| Union         | One-of                                                                                                  | `role: "admin" \| "member"`, `param: string \| number` |
-| Array         | Collection                                                                                              | `nicknames: string[]`                                  |
-| Object        | An object matcher                                                                                       | `person: { firstName: string, lastName: string }`      |
+| Type       | Description                                                                 | Example                                                |
+| ---------- | --------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `string`   | A string value                                                              | `name: string`                                         |
+| `number`   | A number value                                                              | `numPencils: number`                                   |
+| `Integer`  | An integer                                                                  | `age: Integer`                                         |
+| `boolean`  | A boolean value                                                             | `isAdmin: boolean`                                     |
+| `Date`     | A `full-date` as defined by https://tools.ietf.org/html/rfc3339#section-5.6 | `dateOfBirth: Date`                                    |
+| `DateTime` | A `date-time` as defined by https://tools.ietf.org/html/rfc3339#section-5.6 | `createdAt: DateTime`                                  |
+| Constant   | An exact value                                                              | `role: "admin"`                                        |
+| Union      | One-of                                                                      | `role: "admin" \| "member"`, `param: string \| number` |
+| Array      | Collection                                                                  | `nicknames: string[]`                                  |
+| Object     | An object matcher                                                           | `person: { firstName: string, lastName: string }`      |
 
 ## Suppported HTTP Methods
 

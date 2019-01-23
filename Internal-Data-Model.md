@@ -1,237 +1,165 @@
 # Schema
 
-This is the current internal data model schema that is used to generate client SDK and contracts.
+This is the current internal data model schema that is used to generate contracts.
 
-```
-export interface Api {
-  endpoints: Endpoints;
-  types: Types;
-  description: ApiDescription;
+```TypeScript
+export interface ContractDefinition {
+  api: ApiDefinition;
+  endpoints: EndpointDefinition[];
+  types: TypeDefinition[];
 }
- 
-export interface Endpoints {
-  [name: string]: Endpoint;
+
+export interface TypeDefinition {
+  name: string;
+  description?: string;
+  type: DataType;
 }
- 
-export interface Types {
-  [name: string]: Type;
+
+export interface ApiDefinition {
+  name: string;
+  description?: string;
 }
- 
-export interface Endpoint {
+
+export interface EndpointDefinition {
+  name: string;
+  description?: string;
+  tags: string[];
   method: HttpMethod;
-  path: PathComponent[];
-  description: string;
-  headers: Headers;
-  queryParams: QueryParamComponent[];
-  tags?: string[];
-  requestContentType?: HttpContentType;
-  requestType: Type;
-  responseType: Type;
-  successStatusCode?: number;
-  genericErrorType: Type;
-  specificErrorTypes: {
-    [name: string]: SpecificError;
-  };
+  path: string;
+  request: RequestDefinition;
+  responses: ResponseDefinition[];
+  defaultResponse?: DefaultResponseDefinition;
 }
- 
-export type PathComponent = StaticPathComponent | DynamicPathComponent;
- 
-export interface StaticPathComponent {
-  kind: "static";
-  content: string;
+
+export interface RequestDefinition {
+  headers: HeaderDefinition[];
+  pathParams: PathParamDefinition[];
+  queryParams: QueryParamDefinition[];
+  body?: BodyDefinition;
 }
- 
-export interface DynamicPathComponent {
-  kind: "dynamic";
+
+/** A response inherits all the properties of default response, as well as specifying a specific status code. */
+export interface ResponseDefinition extends DefaultResponseDefinition {
+  status: number;
+}
+
+/** The default response, is the assumed response when no status code is specified. */
+export interface DefaultResponseDefinition {
+  description?: string;
+  headers: HeaderDefinition[];
+  body?: BodyDefinition;
+}
+
+export interface HeaderDefinition {
   name: string;
-  type: Type;
-  description: string;
+  description?: string;
+  type: DataType;
+  optional: boolean;
 }
- 
-export interface Headers {
-  [name: string]: Header;
-}
- 
-export interface Header {
-  headerFieldName: string;
-  description: string;
-  type: Type;
-}
- 
-export interface QueryParamComponent {
+
+export interface PathParamDefinition {
   name: string;
-  queryName?: string;
-  description: string;
-  type: Type;
+  description?: string;
+  type: DataType;
 }
- 
-export interface SpecificError {
-  statusCode: number;
-  type: Type;
+
+export interface QueryParamDefinition {
+  name: string;
+  description?: string;
+  type: DataType;
+  optional: boolean;
 }
- 
-export type Type =
-  | VoidType
-  | NullType
-  | BooleanType
-  | BooleanConstantType
-  | StringType
-  | StringConstantType
-  | NumberType
-  | Int32Type
-  | Int64Type
-  | FloatType
-  | DoubleType
-  | DateType
-  | DateTimeType
-  | IntegerConstantType
-  | ObjectType
-  | ArrayType
-  | OptionalType
-  | UnionType
-  | TypeReference;
- 
-export interface VoidType {
-  kind: "void";
+
+export interface BodyDefinition {
+  description?: string;
+  type: DataType;
 }
- 
-export interface NullType {
-  kind: "null";
-}
- 
-export interface BooleanType {
-  kind: "boolean";
-}
- 
-export interface BooleanConstantType {
-  kind: "boolean-constant";
-  value: boolean;
-}
- 
-export interface StringType {
-  kind: "string";
-}
- 
-export interface StringConstantType {
-  kind: "string-constant";
-  value: string;
-}
- 
-export interface NumberType {
-  kind: "number";
-}
- 
-export interface IntegerConstantType {
-  kind: "integer-constant";
-  value: number;
-}
- 
-export interface Int32Type {
-  kind: "int32";
-}
- 
-export interface Int64Type {
-  kind: "int64";
-}
- 
-export interface FloatType {
-  kind: "float";
-}
- 
-export interface DoubleType {
-  kind: "double";
-}
- 
-export interface DateType {
-  kind: "date";
-}
- 
-export interface DateTimeType {
-  kind: "date-time";
-}
- 
-export interface ObjectType {
-  kind: "object";
-  properties: ObjectTypeProperties;
-  extends: TypeReference[];
-}
- 
-export interface ObjectTypeProperties {
-  [key: string]: Type;
-}
- 
-export interface ArrayType {
-  kind: "array";
-  elements: Type;
-}
- 
-export interface OptionalType {
-  kind: "optional";
-  optional: Type;
-}
- 
-export interface UnionType {
-  kind: "union";
-  types: Type[];
-}
- 
-export type TypeReference = {
-  kind: "type-reference";
-  typeName: string;
-};
 ```
 
 # Example
+
 Consider the following spot contract:
-```
+
+```TypeScript
 import {
   api,
+  body,
+  defaultResponse,
   endpoint,
-  header,
-  Optional,
-  pathParam,
-  queryParam,
+  headers,
+  pathParams,
+  queryParams,
   request,
-  response,
-  specificError
+  response
 } from "@airtasker/spot";
- 
-@api({
-  name: "company-api",
-  description: "This is the company API. It does cool things"
+
+/** This is the company API. It does cool things */
+@api({ name: "company-api" })
+class Api {}
+
+/** Creates a user in a company */
+@endpoint({
+  method: "POST",
+  path: "/company/:id/users",
+  tags: ["Company", "User"]
 })
-class Api {
-  @endpoint({
-    method: "POST",
-    path: "/company/:id/users",
-    description: "Creates a user in a company",
-    tags: ["Company", "User"]
-  })
-  @specificError<ErrorBody>({
-    name: "bad_request",
-    statusCode: 400
-  })
-  createUser(
-    @request
-    body: CreateUserRequestBody,
-    @pathParam({
-      description: "company identifier"
-    })
-    id: string,
-    @header({
-      name: "x-auth-token",
-      description: "Auth Header"
-    })
-    authToken: string,
-    @queryParam({
-      description: "a demo query param"
-    })
-    sample_query: Optional<string>
-  ): UserBody {
-    return response();
-  }
+class CreateUser {
+  @request
+  request(
+    @headers
+    headers: {
+      /** Auth header */
+      "x-auth-token": string;
+    },
+    @pathParams
+    pathParams: {
+      /** company identifier */
+      id: string;
+    },
+    @body body: CreateUserRequestBody
+  ) {}
+
+  @response({ status: 201 })
+  successfulResponse(
+    @headers
+    headers: {
+      Location: string;
+    },
+    @body body: UserBodyResponse
+  ) {}
+
+  @response({ status: 400 })
+  badRequestResponse(@body body: ErrorBody) {}
 }
- 
+
+/** Retrieve users */
+@endpoint({
+  method: "GET",
+  path: "/users",
+  tags: ["User"]
+})
+class GetUsers {
+  @request
+  request(
+    @headers
+    headers: {
+      /** Auth header */
+      "x-auth-token": string;
+    },
+    @queryParams
+    queryParams: {
+      /** Search term */
+      search?: string;
+    }
+  ) {}
+
+  @response({ status: 200 })
+  successfulResponse(@body body: UserListBodyResponse) {}
+
+  @defaultResponse
+  defaultResponse(@body body: ErrorBody) {}
+}
+
 interface CreateUserRequestBody {
   data: {
     firstName: string;
@@ -239,14 +167,20 @@ interface CreateUserRequestBody {
     age: number;
   };
 }
- 
+
 interface UserBody {
-  data: {
-    firstName: string;
-    lastName: string;
-  };
+  firstName: string;
+  lastName: string;
 }
- 
+
+interface UserBodyResponse {
+  data: UserBody;
+}
+
+interface UserListBodyResponse {
+  data: UserBody[];
+}
+
 interface ErrorBody {
   name: string;
   message: string[];
@@ -254,137 +188,235 @@ interface ErrorBody {
 ```
 
 This will be represented in the internal data model as:
-```
+
+```json
 {
-  "endpoints": {
-    "createUser": {
-      "method": "POST",
-      "path": [
-        {
-          "kind": "static",
-          "content": "/company/"
-        },
-        {
-          "kind": "dynamic",
-          "name": "id",
-          "type": {
-            "kind": "string"
-          },
-          "description": "company identifier"
-        },
-        {
-          "kind": "static",
-          "content": "/users"
-        }
-      ],
+  "api": {
+    "name": "company-api",
+    "description": "This is the company API. It does cool things"
+  },
+  "endpoints": [
+    {
+      "name": "CreateUser",
       "description": "Creates a user in a company",
-      "requestContentType": "application/json",
-      "tags": [
-        "Company",
-        "User"
-      ],
-      "headers": {
-        "authToken": {
-          "headerFieldName": "x-auth-token",
-          "description": "Auth Header",
-          "type": {
-            "kind": "string"
+      "tags": ["Company", "User"],
+      "method": "POST",
+      "path": "/company/:id/users",
+      "request": {
+        "headers": [
+          {
+            "name": "x-auth-token",
+            "description": "Auth header",
+            "type": { "kind": "string" },
+            "optional": false
           }
-        }
-      },
-      "queryParams": [
-        {
-          "name": "sample_query",
-          "description": "a demo query param",
-          "type": {
-            "kind": "optional",
-            "optional": {
-              "kind": "string"
-            }
+        ],
+        "pathParams": [
+          {
+            "name": "id",
+            "description": "company identifier",
+            "type": { "kind": "string" }
           }
-        }
-      ],
-      "requestType": {
-        "kind": "type-reference",
-        "typeName": "CreateUserRequestBody"
-      },
-      "responseType": {
-        "kind": "type-reference",
-        "typeName": "UserBody"
-      },
-      "genericErrorType": {
-        "kind": "void"
-      },
-      "specificErrorTypes": {
-        "bad_request": {
-          "statusCode": 400,
+        ],
+        "queryParams": [],
+        "body": {
           "type": {
             "kind": "type-reference",
-            "typeName": "ErrorBody"
+            "referenceKind": "object",
+            "name": "CreateUserRequestBody",
+            "location": "/Users/leslie/Airtasker/Code/spot_test/api.ts"
+          }
+        }
+      },
+      "responses": [
+        {
+          "headers": [
+            {
+              "name": "Location",
+              "type": { "kind": "string" },
+              "optional": false
+            }
+          ],
+          "body": {
+            "type": {
+              "kind": "type-reference",
+              "referenceKind": "object",
+              "name": "UserBodyResponse",
+              "location": "/Users/leslie/Airtasker/Code/spot_test/api.ts"
+            }
+          },
+          "status": 201
+        },
+        {
+          "headers": [],
+          "body": {
+            "type": {
+              "kind": "type-reference",
+              "referenceKind": "object",
+              "name": "ErrorBody",
+              "location": "/Users/leslie/Airtasker/Code/spot_test/api.ts"
+            }
+          },
+          "status": 400
+        }
+      ]
+    },
+    {
+      "name": "GetUsers",
+      "description": "Retrieve users",
+      "tags": ["User"],
+      "method": "GET",
+      "path": "/users",
+      "request": {
+        "headers": [
+          {
+            "name": "x-auth-token",
+            "description": "Auth header",
+            "type": { "kind": "string" },
+            "optional": false
+          }
+        ],
+        "pathParams": [],
+        "queryParams": [
+          {
+            "name": "search",
+            "description": "Search term",
+            "type": { "kind": "string" },
+            "optional": true
+          }
+        ]
+      },
+      "responses": [
+        {
+          "headers": [],
+          "body": {
+            "type": {
+              "kind": "type-reference",
+              "referenceKind": "object",
+              "name": "UserListBodyResponse",
+              "location": "api.ts"
+            }
+          },
+          "status": 200
+        }
+      ],
+      "defaultResponse": {
+        "headers": [],
+        "body": {
+          "type": {
+            "kind": "type-reference",
+            "referenceKind": "object",
+            "name": "ErrorBody",
+            "location": "api.ts"
           }
         }
       }
     }
-  },
-  "types": {
-    "CreateUserRequestBody": {
-      "kind": "object",
-      "properties": {
-        "data": {
-          "kind": "object",
-          "properties": {
-            "firstName": {
-              "kind": "string"
+  ],
+  "types": [
+    {
+      "name": "UserBodyResponse",
+      "type": {
+        "kind": "object",
+        "properties": [
+          {
+            "name": "data",
+            "type": {
+              "kind": "type-reference",
+              "referenceKind": "object",
+              "name": "UserBody",
+              "location": "api.ts"
             },
-            "lastName": {
-              "kind": "string"
-            },
-            "age": {
-              "kind": "number"
-            }
-          },
-          "extends": []
-        }
-      },
-      "extends": []
-    },
-    "UserBody": {
-      "kind": "object",
-      "properties": {
-        "data": {
-          "kind": "object",
-          "properties": {
-            "firstName": {
-              "kind": "string"
-            },
-            "lastName": {
-              "kind": "string"
-            }
-          },
-          "extends": []
-        }
-      },
-      "extends": []
-    },
-    "ErrorBody": {
-      "kind": "object",
-      "properties": {
-        "name": {
-          "kind": "string"
-        },
-        "message": {
-          "kind": "array",
-          "elements": {
-            "kind": "string"
+            "optional": false
           }
-        }
-      },
-      "extends": []
+        ]
+      }
+    },
+    {
+      "name": "ErrorBody",
+      "type": {
+        "kind": "object",
+        "properties": [
+          { "name": "name", "type": { "kind": "string" }, "optional": false },
+          {
+            "name": "message",
+            "type": { "kind": "array", "elements": { "kind": "string" } },
+            "optional": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "CreateUserRequestBody",
+      "type": {
+        "kind": "object",
+        "properties": [
+          {
+            "name": "data",
+            "type": {
+              "kind": "object",
+              "properties": [
+                {
+                  "name": "firstName",
+                  "type": { "kind": "string" },
+                  "optional": false
+                },
+                {
+                  "name": "lastName",
+                  "type": { "kind": "string" },
+                  "optional": false
+                },
+                {
+                  "name": "age",
+                  "type": { "kind": "number" },
+                  "optional": false
+                }
+              ]
+            },
+            "optional": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "UserListBodyResponse",
+      "type": {
+        "kind": "object",
+        "properties": [
+          {
+            "name": "data",
+            "type": {
+              "kind": "array",
+              "elements": {
+                "kind": "type-reference",
+                "referenceKind": "object",
+                "name": "UserBody",
+                "location": "api.ts"
+              }
+            },
+            "optional": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "UserBody",
+      "type": {
+        "kind": "object",
+        "properties": [
+          {
+            "name": "firstName",
+            "type": { "kind": "string" },
+            "optional": false
+          },
+          {
+            "name": "lastName",
+            "type": { "kind": "string" },
+            "optional": false
+          }
+        ]
+      }
     }
-  },
-  "description": {
-    "name": "company-api",
-    "description": "This is the company API. It does cool things"
-  }
+  ]
 }
 ```
