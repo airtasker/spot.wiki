@@ -2,9 +2,11 @@ To release a new version of Spot, you need two steps:
 
 # Update the version in `master`
 
-1. Update the `version` field in `package.json`.
-2. Run `yarn prepack`, which will update `README.md` automatically.
-3. Send a PR with the changes (commit message `Release [version]`).
+1. Create a new branch.
+2. Update the `version` field in `package.json`.
+3. Run `yarn prepack`, which will update `README.md` automatically.
+4. Send a PR with the changes (commit message `Release [version]`).
+5. Merge the PR into master.
 
 # Create a release on GitHub
 
