@@ -223,10 +223,87 @@ interface ErrorBody {
 
 See [Testing](#Testing) for testing guidelines.
 
-## Contract File Structure
+## 4. Types
 
 TODO
 
-## Testing
+## 5. Contract File Structure
+
+The contract file can easily become large very quickly even with just a couple of endpoints. This is where splitting up the contract can be useful. Spot contracts can be split using `import` statements:
+
+```ts
+// api.ts
+
+import { api } from "@airtasker/spot";
+
+import "./endpoints/createcompany";
+
+@api({ name: "Company API" })
+class Api {}
+```
+
+```ts
+// endpoints/createcompany.ts
+
+import { endpoint } from "@airtasker/spot";
+
+@endpoint({
+  method: "POST",
+  path: "/companies"
+})
+class CreateCompany {
+  // ...
+}
+```
+
+And recursively:
+
+```ts
+// api.ts
+
+import { api } from "@airtasker/spot";
+
+import "./endpoints/userendpoints/index";
+
+@api({ name: "Company API" })
+class Api {}
+```
+
+```ts
+// endpoints/userendpoints/index.ts
+
+import "./getuser";
+import "./createuser";
+```
+
+```ts
+// endpoints/userendpoints/getuser.ts
+
+import { endpoint } from "@airtasker/spot";
+
+@endpoint({
+  method: "GET",
+  path: "/companies/:companyId/users/:id"
+})
+class GetUser {
+  // ...
+}
+```
+
+```ts
+// endpoints/userendpoints/createuser.ts
+
+import { endpoint } from "@airtasker/spot";
+
+@endpoint({
+  method: "POST",
+  path: "/companies/:id/users"
+})
+class CreateUser {
+  // ...
+}
+```
+
+## 5. Testing
 
 TODO
