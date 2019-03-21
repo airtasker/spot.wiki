@@ -12,9 +12,9 @@ import { api } from "@airtasker/spot";
 class MyAPI {}
 ```
 
-| Field  | Description                    |
-| ------ | ------------------------------ |
-| `name` | (**required**) Name of the API |
+| Field  | Description                                                                                                                                                                  |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name` | (**required**) Name of the API. Name of the providing service. The name must be unique to avoid clashes when working with multiple Spot contracts across different services. |
 
 ## `@endpoint`
 
@@ -231,10 +231,6 @@ class GetUser {
 
 **Note**: the name of the property must match the name of the path parameter.
 
-| Field         | Description                       |
-| ------------- | --------------------------------- |
-| `description` | Description of the path parameter |
-
 ### `@queryParams`
 
 Define query parameters:
@@ -256,6 +252,41 @@ class GetUsers {
     //...
   ) {}
   //...
+}
+```
+
+### `@body`
+
+Define request or response body:
+
+```TypeScript
+
+import { body, endpoint, request, response, headers, Integer } from "@airtasker/spot";
+
+@endpoint({
+  method: "POST",
+  path: "/users"
+})
+class CreateUser {
+  @request
+  request(
+    @body body: CreateUserBody
+  ) {}
+
+  @response({ status: 201 })
+  response(
+    @body body: UserBody
+  ) {}
+  //...
+}
+
+interface CreateUserBody {
+  firstName: String;
+  lastName: String;
+}
+
+interface UserBody {
+  name: String;
 }
 ```
 

@@ -1,0 +1,190 @@
+# Spot Guide
+
+## 1. New Spot project
+
+`npx @airtasker/spot init` will generate a new project with the latest version of Spot, `tsconfig.json` and a small sample contract to get started with.
+
+## 2. Meta Information
+
+Some meta information is required for a Spot contract to assist with code generation and testing frameworks. This information is defined on the `@api` class decorator:
+
+```ts
+@api({ name: "Company API" })
+class Api {}
+```
+
+Meta information must be defined only once and in the root contract file (see [Contract File Structure](#contract-file-structure)).
+
+For details and available configuration see [@api](Spot-available-methods#api).
+
+## 3. Endpoints
+
+API operations are defined by the class decorator `@endpoint`:
+
+```ts
+@endpoint({
+  method: "GET",
+  path: "/companies/:id"
+})
+class GetCompany {
+  //...
+}
+```
+
+For details and available configuration see [@endpoint](Spot-available-methods#endpoint).
+
+### Endpoint Request
+
+HTTP request properties are defined on a method annotated with `@request`. Request headers, path parameters, query parameters and bodies are defined via annotated parameters on the method:
+
+```ts
+@endpoint({
+  method: "POST",
+  path: "/companies"
+})
+class CreateCompany {
+  @request
+  request(
+    @headers
+    headers: {
+      "My-Request-Header": String;
+    },
+    @body body: CompanyBody
+  ) {}
+  //...
+}
+
+@endpoint({
+  method: "GET",
+  path: "/companies/:id/users"
+})
+class GetUsers {
+  @request
+  request(
+    @pathParams
+    pathParams: {
+      id: String;
+    },
+    @queryParams
+    queryParams: {
+      role?: String;
+    }
+  ) {}
+  //...
+}
+
+interface CompanyBody {
+  name: String;
+}
+```
+
+Only one `@request` can be defined for each endpoint.
+
+For details and available configuration see [@request](Spot-available-methods#request), [@headers](Spot-available-methods#headers), [@pathParams](Spot-available-methods#pathparams), [@body](Spot-available-methods#body).
+
+### Endpoint Response
+
+HTTP response properties are defined on methods annotated with `@response`. Response headers and bodies are defined via annotated parameters on the method:
+
+```ts
+@endpoint({
+  method: "GET",
+  path: "/companies/:id"
+})
+class GetCompany {
+  @request
+  request(@pathParams pathParams: { id: String }) {}
+
+  @response({ status: 200 })
+  successResponse(
+    @headers
+    headers: {
+      "My-Response-Header": String;
+    },
+    @body body: CompanyBody
+  ) {}
+
+  @response({ status: 400 })
+  notFoundResponse(@body body: ErrorBody) {}
+}
+
+interface CompanyBody {
+  name: String;
+}
+
+interface ErrorBody {
+  message: String;
+}
+```
+
+For details and available configuration see [@response](Spot-available-methods#response), [@defaultResponse](Spot-available-methods#defaultResponse), [@headers](Spot-available-methods#headers), [@pathParams](Spot-available-methods#pathparams), [@body](Spot-available-methods#body).
+
+### Endpoint Tests
+
+What good is a contract if we can't prove the provider is fulfulling it? Test cases provide the necessary information for the Spot test runner to execute tests against the provider. Test properties are defined on `@test` annotated methods:
+
+```ts
+@endpoint({
+  method: "GET",
+  path: "/companies/:id"
+})
+class GetCompany {
+  @request
+  request(@pathParams pathParams: { id: String }) {}
+
+  @response({ status: 200 })
+  successResponse(
+    @headers
+    headers: {
+      "My-Response-Header": String;
+    },
+    @body body: CompanyBody
+  ) {}
+
+  @response({ status: 404 })
+  notFoundResponse(@body body: ErrorBody) {}
+
+  @test({
+    states: [{ name: "a company exists", params: { id: "apple" } }]
+    request: {
+      pathParams: {
+        id: "apple"
+      }
+    },
+    response: {
+      status: 200
+    }
+  })
+  successTest() {}
+
+  @test({
+    request: {
+      pathParams: {
+        id: "twitter"
+      }
+    },
+    response: {
+      status: 404
+    }
+  })
+  notFoundResponse() {}
+}
+
+interface CompanyBody {
+  name: String;
+}
+
+interface ErrorBody {
+  message: String;
+}
+```
+
+See [Testing](#Testing) for testing guidelines.
+
+## Contract File Structure
+
+TODO
+
+## Testing
+
+TODO
