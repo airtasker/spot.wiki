@@ -13,7 +13,7 @@ Some meta information is required for a Spot contract to assist with code genera
 class Api {}
 ```
 
-Meta information must be defined only once and in the root contract file (see [Contract File Structure](#contract-file-structure)).
+Meta information must be defined only once and in the root contract file (see [Contract File Structure](#5-contract-file-structure)).
 
 For details and available configuration see [@api](Spot-available-methods#api).
 
@@ -221,7 +221,7 @@ interface ErrorBody {
 }
 ```
 
-See [Testing](#Testing) for testing guidelines.
+See [Testing](#6-testing) for testing guidelines.
 
 ## 4. Types
 
@@ -304,6 +304,6 @@ class CreateUser {
 }
 ```
 
-## 5. Testing
+## 6. Testing
 
 TODO
