@@ -117,7 +117,49 @@ interface ErrorBody {
 }
 ```
 
-For details and available configuration see [@response](Spot-available-methods#response), [@defaultResponse](Spot-available-methods#defaultResponse), [@headers](Spot-available-methods#headers), [@pathParams](Spot-available-methods#pathparams), [@body](Spot-available-methods#body).
+For details and available configuration see [@response](Spot-available-methods#response), [@headers](Spot-available-methods#headers), [@pathParams](Spot-available-methods#pathparams) and [@body](Spot-available-methods#body).
+
+#### Default Response
+
+Endpoint may return errors with multiple different HTTP status codes where many or all of them have the same response structure. A default response can be defined to describe these errors collectively rather than individually defining them. Only one `@defaultResponse` may be defined for an endpoint. It has the same structure as a specific `@response` without a defined status code:
+
+```ts
+@endpoint({
+  method: "POST",
+  path: "/companies/:id/users"
+})
+class CreateUser {
+  @request
+  request(
+    @pathParams
+    pathParams: {
+      id: String;
+    },
+    @body body: CreateUserBody
+  ) {}
+
+  @response({ status: 201 })
+  successResponse(@body body: UserBody) {}
+
+  @defaultResponse
+  default(@body body: GenericErrorBody) {}
+}
+
+interface CreateUserBody {
+  firstName: String;
+  lastName: String;
+}
+
+interface UserBody {
+  name: String;
+}
+
+interface GenericErrorBody {
+  message: String;
+}
+```
+
+For details see [@defaultResponse](Spot-available-methods#defaultResponse), [@headers](Spot-available-methods#headers), [@pathParams](Spot-available-methods#pathparams) and [@body](Spot-available-methods#body).
 
 ### Endpoint Tests
 
