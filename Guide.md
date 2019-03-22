@@ -1,5 +1,12 @@
 # Spot Guide
 
+1. [New Spot project](#1-new-spot-project)
+1. [Meta Information](#2-meta-information)
+1. [Endpoints](#3-endpoints)
+1. [Types](#4-types)
+1. [Contract File Structure](#5-contract-file-structure)
+1. [Testing](#6-testing)
+
 ## 1. New Spot project
 
 `npx @airtasker/spot init` will generate a new project with the latest version of Spot, `tsconfig.json` and a small sample contract to get started with.
