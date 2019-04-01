@@ -239,6 +239,7 @@ See [Testing](#6-testing) for testing guidelines.
 
 | Type       | Description                                                                 | Example               |
 | ---------- | --------------------------------------------------------------------------- | --------------------- |
+| `null`     | The null value                                                              | `avatar: null`        |
 | `String`   | A string value                                                              | `name: String`        |
 | `Integer`  | An integer                                                                  | `age: Integer`        |
 | `Float`    | An floating point number                                                    | `average: Float`      |
@@ -253,6 +254,17 @@ Exact values can be used as types:
 `role: "admin"`
 
 These should be used sparingly.
+
+### Optional Fields
+
+Optional fields can specified by adding a `?` to the end of the field name:
+
+```ts
+class GetUsers {
+  @request
+  request(@queryParams queryParams: { page?: Integer });
+}
+```
 
 ### Objects
 
@@ -273,7 +285,6 @@ Unions describe types that may be one of a list of types:
 ### Custom Object Types
 
 ```ts
-
 //...
   notFoundResponse(@body body: ErrorBody) {}
 //...
