@@ -235,7 +235,79 @@ See [Testing](#6-testing) for testing guidelines.
 
 ## 4. Types
 
-TODO
+### Native Types
+
+| Type       | Description                                                                 | Example               |
+| ---------- | --------------------------------------------------------------------------- | --------------------- |
+| `String`   | A string value                                                              | `name: String`        |
+| `Integer`  | An integer                                                                  | `age: Integer`        |
+| `Float`    | An floating point number                                                    | `average: Float`      |
+| `boolean`  | A boolean value                                                             | `isAdmin: boolean`    |
+| `Date`     | A `full-date` as defined by https://tools.ietf.org/html/rfc3339#section-5.6 | `dateOfBirth: Date`   |
+| `DateTime` | A `date-time` as defined by https://tools.ietf.org/html/rfc3339#section-5.6 | `createdAt: DateTime` |
+
+### Constants
+
+Exact values can be used as types:
+
+`role: "admin"`
+
+These should be used sparingly.
+
+### Objects
+
+This is the most used data structure. Object properties can be of any type:
+
+`{ firstName: String, lastName: String, age: Integer }`
+
+### Arrays
+
+`nicknames: String[]`
+
+### Unions
+
+Unions describe types that may be one of a list of types:
+
+`role: "superuser" \| "admin" \| "member"`, `param: string \| number`
+
+### Custom Object Types
+
+```ts
+
+//...
+  notFoundResponse(@body body: ErrorBody) {}
+//...
+
+interface ErrorBody {
+  message: String;
+  code: Integer;
+}
+```
+
+### Type Alias
+
+Types can be aliased to more easily read and understand a contract:
+
+```ts
+@endpoint({
+  method: "GET",
+  path: "/users/:id"
+})
+class GetUser {
+  @request
+  request(
+    @pathParams
+    pathParams: {
+      id: UserIdentifier;
+    },
+    @headers
+    headers: { ... }
+  );
+  //...
+}
+
+type UserIdentifier = String;
+```
 
 ## 5. Contract File Structure
 
