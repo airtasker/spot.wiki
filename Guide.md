@@ -268,7 +268,7 @@ This is the most used data structure. Object properties can be of any type:
 
 Unions describe types that may be one of a list of types:
 
-`role: "superuser" \| "admin" \| "member"`, `param: string \| number`
+`role: "superuser" | "admin" | "member"`, `param: string | number`
 
 ### Custom Object Types
 
