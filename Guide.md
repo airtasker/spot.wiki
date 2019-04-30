@@ -399,4 +399,60 @@ class CreateUser {
 
 ## 6. Testing
 
-TODO
+The Spot contract testing strategy is inspired by [Pact Contract Testing](https://docs.pact.io/how_pact_works).
+
+### Test Runner
+
+Given the following contract and test case, the test runner will execute the following steps:
+
+`yarn spot test api.ts -u http://mybaseurl`
+
+- `POST http://mybaseurl/state?action=initialize`
+  - This initial request allows the provider a chance to setup any baseline data required for it to function.
+  - It is expected that the provider return a `200` status code response to indicate successful processing.
+- `POST http://mybaseurl/state?action=setup { "name": "a company exists", "params": { "id": "apple" } }`
+  - This is dictated by the test case `states` property and may be performed multiple times if more than one state is defined. The states define the state that the provider must be in for the current test case to succeed.
+  - It is expected that the provider return a `200` status code response to indicate successful processing.
+- `GET http://mybaseurl/companies/apple`
+  - This is the request under test.
+- The test runner compares the response from the request under test with the expected response shape (including HTTP status, headers and body) and outputs the result.
+- `POST http://mybaseurl/state?action=teardown`
+  - This final request allows the provider a chance to reset all of its state and data after a test is performed.
+  - It is expected that the provider return a `200` status code response to indicate successful processing.
+
+```ts
+@endpoint({
+  method: "GET",
+  path: "/companies/:id"
+})
+class GetCompany {
+  @request
+  request(@pathParams pathParams: { id: String }) {}
+
+  @response({ status: 200 })
+  successResponse(
+    @headers
+    headers: {
+      "My-Response-Header": String;
+    },
+    @body body: CompanyBody
+  ) {}
+
+  @test({
+    states: [{ name: "a company exists", params: { id: "apple" } }]
+    request: {
+      pathParams: {
+        id: "apple"
+      }
+    },
+    response: {
+      status: 200
+    }
+  })
+  successTest() {}
+}
+
+interface CompanyBody {
+  name: String;
+}
+```
