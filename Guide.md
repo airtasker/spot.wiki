@@ -456,3 +456,25 @@ interface CompanyBody {
   name: String;
 }
 ```
+
+#### Configuration
+
+The test runner command requires a base URL to be configured via the `-u` option:
+
+`yarn spot test api.ts -u http://mybaseurl`
+
+The state change routes will default to:
+
+- `{BASE_URL}/state/initialize`
+- `{BASE_URL}/state/setup`
+- `{BASE_URL}/state/teardown`
+
+If the change routes can be customised by the `-s` option:
+
+`yarn spot test api.ts -u http://mybaseurl -s http://someotheurl/somepath`
+
+This will configure the state change routes to:
+
+- `http://someotheurl/somepath/initialize`
+- `http://someotheurl/somepath/setup`
+- `http://someotheurl/somepath/teardown`
