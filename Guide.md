@@ -471,10 +471,10 @@ The state change routes will default to:
 
 If the change routes can be customised by the `-s` option:
 
-`yarn spot test api.ts -u http://mybaseurl -s http://someotheurl/somepath`
+`yarn spot test api.ts -u http://mybaseurl -s http://someotherurl/somepath`
 
 This will configure the state change routes to:
 
-- `http://someotheurl/somepath/initialize`
-- `http://someotheurl/somepath/setup`
-- `http://someotheurl/somepath/teardown`
+- `http://someotherurl/somepath/initialize`
+- `http://someotherurl/somepath/setup`
+- `http://someotherurl/somepath/teardown`
