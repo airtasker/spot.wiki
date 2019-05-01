@@ -407,16 +407,16 @@ Given the following contract and test case, the test runner will execute the fol
 
 `yarn spot test api.ts -u http://mybaseurl`
 
-- `POST http://mybaseurl/state?action=initialize`
+- `POST http://mybaseurl/state/initialize`
   - This initial request allows the provider a chance to setup any baseline data required for it to function.
   - It is expected that the provider return a `200` status code response to indicate successful processing.
-- `POST http://mybaseurl/state?action=setup { "name": "a company exists", "params": { "id": "apple" } }`
+- `POST http://mybaseurl/state/setup { "name": "a company exists", "params": { "id": "apple" } }`
   - This is dictated by the test case `states` property and may be performed multiple times if more than one state is defined. The states define the state that the provider must be in for the current test case to succeed.
   - It is expected that the provider return a `200` status code response to indicate successful processing.
 - `GET http://mybaseurl/companies/apple`
   - This is the request under test.
 - The test runner compares the response from the request under test with the expected response shape (including HTTP status, headers and body) and outputs the result.
-- `POST http://mybaseurl/state?action=teardown`
+- `POST http://mybaseurl/state/teardown`
   - This final request allows the provider a chance to reset all of its state and data after a test is performed.
   - It is expected that the provider return a `200` status code response to indicate successful processing.
 
