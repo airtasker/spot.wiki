@@ -243,7 +243,7 @@ See [Testing](#6-testing) for testing guidelines.
 | `String`   | A string value                                                              | `name: String`        |
 | `Integer`  | An integer (alias for Int32)                                                | `age: Integer`        |
 | `Int32`    | A 32-bit integer                                                            | `age: Int32`          |
-| `Int64`    | A 64-bit integer                                                            | `age: Int64`          |
+| `Int64`    | A 64-bit integer                                                            | `timestamp: Int64`    |
 | `Float`    | An floating point number                                                    | `average: Float`      |
 | `boolean`  | A boolean value                                                             | `isAdmin: boolean`    |
 | `Date`     | A `full-date` as defined by https://tools.ietf.org/html/rfc3339#section-5.6 | `dateOfBirth: Date`   |
