@@ -471,7 +471,7 @@ The state change routes will default to:
 - `{BASE_URL}/state/setup`
 - `{BASE_URL}/state/teardown`
 
-If the change routes can be customised by the `-s` option:
+The state change routes can be customised via the `-s` option:
 
 `yarn spot test api.ts -u http://mybaseurl -s http://someotherurl/somepath`
 
