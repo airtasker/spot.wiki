@@ -2,6 +2,10 @@
 
 To make effective use of Spot, we recommend adopting one of two workflows depending on the constraints of your development environment.
 
+[**Vulcan Workflow**](#vulcan-workflow) - logically perfect
+
+[**Terran Workflow**](#terran-workflow) - a human element
+
 ## Vulcan Workflow
 
 [[/images/spot_workflow_vulcan.svg|Spot Vulcan Workflow]]
