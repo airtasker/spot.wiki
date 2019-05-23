@@ -8,6 +8,15 @@ To make effective use of Spot, we recommend adopting one of two workflows depend
 
 ## Vulcan Workflow
 
+### Key advantages
+
+- Deployed versions of consumers and providers are always compatible with each other
+- Allows consumer and provider teams to develop and release completely independently with confidence
+
+### Key disadvantages
+
+- Potentially requires long-lived feature branches
+
 [[/images/spot_workflow_vulcan.svg|Spot Vulcan Workflow]]
 
 - **Consumer & Provider Teams**
@@ -36,16 +45,16 @@ To make effective use of Spot, we recommend adopting one of two workflows depend
   1. Complete and merge feature into `master` branch
   1. Release
 
+## Terran Workflow
+
 ### Key advantages
 
-- Deployed versions of consumers and providers are always compatible with each other
-- Allows consumer and provider teams to develop and release completely independently with confidence
+- All the benefits of short-lived feature branches
 
 ### Key disadvantages
 
-- Potentially requires long-lived feature branches
-
-## Terran Workflow
+- Requires consumer team to be diligent in placing features behind build and/or feature flags
+- Requires consumer team to co-ordinate with the provider team to enable features
 
 [[/images/spot_workflow_terran.svg|Spot Terran Workflow]]
 
@@ -78,12 +87,3 @@ To make effective use of Spot, we recommend adopting one of two workflows depend
   1. Complete and merge feature into `master` branch
   1. Release
   1. Co-ordinate with provider team to enable feature
-
-### Key advantages
-
-- All the benefits of short-lived feature branches
-
-### Key disadvantages
-
-- Requires consumer team to be diligent in placing features behind build and/or feature flags
-- Requires consumer team to co-ordinate with the provider team to enable features
