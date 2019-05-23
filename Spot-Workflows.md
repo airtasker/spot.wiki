@@ -4,6 +4,8 @@ To make effective use of Spot, we recommend adopting one of two workflows depend
 
 ## Vulcan Workflow
 
+[[/images/spot_workflow_vulcan.svg|Spot Vulcan Workflow]]
+
 - **Consumer & Provider Teams**
 
   1. Checkout new `feature` branch in contract repository
@@ -40,6 +42,8 @@ To make effective use of Spot, we recommend adopting one of two workflows depend
 - Potentially requires long-lived feature branches
 
 ## Terran Workflow
+
+[[/images/spot_workflow_terran.svg|Spot Terran Workflow]]
 
 - **Consumer & Provider Teams**
 
