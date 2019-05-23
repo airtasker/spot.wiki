@@ -1,0 +1,81 @@
+# Spot Workflows [DRAFT]
+
+To make effective use of Spot, we recommend adopting one of two workflows depending on the constraints of your development environment.
+
+## Vulcan Workflow
+
+- **Consumer & Provider Teams**
+
+  1. Checkout new `feature` branch in contract repository
+  1. Collaborate on new contract updates
+  1. Generate BETA consumer SDK
+  1. Continually run contract tests against latest released version of provider service
+  1. Merge feature into `master` branch when tests pass
+  1. Generate PRODUCTION consumer SDK
+
+- **Provider Team**
+
+  1. Checkout new `feature` branch in provider repository
+  1. Implement feature
+  1. Run contract tests against branched contract
+  1. Complete and merge feature into `master` branch
+  1. Release
+
+- **Consumer Team**
+
+  1. Checkout new `feature` branch in consumer repository
+  1. Install BETA consumer SDK
+  1. Implement feature using Spot Mock Server to test during development
+  1. Install PRODUCTION consumer SDK when ready
+  1. Complete and merge feature into `master` branch
+  1. Release
+
+### Key advantages
+
+- Deployed versions of consumers and providers are always compatible with each other
+- Allows consumer and provider teams to develop and release completely independently with confidence
+
+### Key disadvantages
+
+- Potentially requires long-lived feature branches
+
+## Terran Workflow
+
+- **Consumer & Provider Teams**
+
+  1. Checkout new `feature` branch in contract repository
+  1. Collaborate new contract updates
+  1. Continually run contract tests against latest released version of provider service
+  1. Merge feature into `master` branch when tests pass
+  1. Generate consumer SDK
+
+- **Provider Team**
+
+  1. Checkout new `feature` branch in provider repository
+  1. Implement mock responses
+  1. Run contract tests against branched contract
+  1. Complete and merge feature into `master` branch
+  1. Release
+  1. Checkout new `feature` branch
+  1. Replace mock responses with real implementation
+  1. Merge feature into `master` branch
+  1. Release
+
+- **Consumer Team**
+
+  1. Checkout new `feature` branch in consumer repository
+  1. Install consumer SDK
+  1. Implement feature using Spot Mock Server to test during development
+  1. Ensure feature is disabled via a build/feature flag
+  1. Complete and merge feature into `master` branch
+  1. Release
+  1. Co-ordinate with provider team to enable feature
+
+### Key advantages
+
+- All the benefits of short-lived feature branches
+
+### Key disadvantages
+
+- Requires consumer team to be diligent in placing features behind build and/or feature flags
+- Requires consumer team to co-ordinate with the provider team to enable features
