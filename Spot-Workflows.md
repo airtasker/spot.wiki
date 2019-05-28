@@ -87,3 +87,17 @@ To make effective use of Spot, we recommend adopting one of two workflows depend
   1. Complete and merge feature into `master` branch
   1. Release
   1. Co-ordinate with provider team to enable feature
+
+### Provider Mocking
+
+In order to encourage contract tests to be written alongside the contract itself, the Provider service can quickly mock out any responses. This allows the contract updates to be swiftly merged in a passing state. The Provider team can then proceed to replace to mock with the real implementation - with tests already running!
+
+To facilitate mocking, the Spot test runner can be configured to indiscriminately pass a test if the Provider service returns a response including the header `X-Spot-Test-Mock=true`:
+
+```bash
+yarn spot test api.ts -u http://mybaseurl --allow-test-mocks
+```
+
+### Consumer Release
+
+As Provider implementations against the `master` branch of the contract are not necessarily truly compatible (possibly mocked), the Consumer team must build features using new endpoints behind build/feature flags and co-ordinate with the Provider team before enabling the features.
