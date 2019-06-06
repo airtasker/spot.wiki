@@ -1,8 +1,16 @@
 # Contract Testing [DRAFT]
 
-What good is a contract if we can't prove the provider is fulfulling it?
+A contract is only useful if both the consumer and provider adhere to it. The consumers of a contract are clients that rely on the contract.
 
-Why test? mention something about backwards compatibility -> link to empty doc (TODO)
+**Consumer**
+
+Spot contracts are hand written, so clients should rely a client SDK generated from the contract to ensure conformance. Pragmatically speaking, the consumer of a Spot contract is the contract itself.
+
+**Provider**
+
+The Provider service of a Spot contract must be tested to ensure conformance to the contract. This ensures a Provider service can confidently release without breaking any reliant client applications. The following sections will detail how Spot contracts can be tested.
+
+_Backwards Compatibility_: Contract testing also enables services to confidently remain backwards compatible. See [Backwards Compatibility](Backwards-Compatibility).
 
 ## What to test / What not to test
 
