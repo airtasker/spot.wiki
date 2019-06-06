@@ -1,6 +1,6 @@
 # Contract Testing [DRAFT]
 
-A contract is only useful if both the consumer and provider adhere to it.
+A contract is only useful if both the consumers and provider adhere to it.
 
 **Consumers**
 
