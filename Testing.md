@@ -16,6 +16,8 @@ _Backwards Compatibility_: Contract testing also enables services to confidently
 
 The following article from the folks over at the Pact Foundation describe the depth of contract testing very well: [Pact Foundation - Contract Tests vs Functional Tests](https://docs.pact.io/best_practices/consumer/contract_tests_not_functional_tests). The examples provided use the PACT specification, however the same basic principles of contract testing are applicable to Spot contract testing too.
 
+Functional vs non-functional testing
+
 ## Testing Strategy
 
 Diagram to illustrate how a test runner works
@@ -39,14 +41,14 @@ A test case can be defined as `@test` annotated method and that has three proper
 ### States
 
 The state object consists of a `name` property and a `params` object. `name` should be unique and describe what state is being set up.
-The `params` object is used to provide extra data for a state. For example, to ensure a user exists with the id "123":
+The `params` object is used to provide extra data for a state. For example, to ensure a user exists with the id 123:
 
 ```ts
 states: [
   {
     name: "a user exists",
     params: {
-      id: "123"
+      id: 123
     }
   }
 ];
@@ -59,21 +61,21 @@ states: [
   {
     name: "a user exists",
     params: {
-      id: "123"
+      id: 123
     }
   },
   {
     name: "an auth session exists",
     params: {
       auth_token: "token",
-      user_id: "123"
+      user_id: 123
     }
   },
   {
     name: "a booking exists",
     params: {
       id: "abc",
-      poster_id: "123"
+      poster_id: 123
     }
   }
 ];
@@ -101,6 +103,30 @@ Example
 response: {
   status: 200;
 }
+```
+
+A complete test case example:
+
+```ts
+@test({
+  states: [
+    {
+      name: "a user exists",
+      params: {
+        id: 123
+      }
+    }
+  ],
+  request: {
+    pathParams: {
+      profileId: 123
+    }
+  },
+  response: {
+    status: 200
+  }
+})
+successResponseTest() {}
 ```
 
 ## How to run tests
