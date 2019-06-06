@@ -109,22 +109,22 @@ response: {
 A complete test case example:
 ```ts
 @test({
-    states: [
-        { 
-            name: "a user exists", 
-            params: {
-                id: 123 
-            } 
-        }
-    ],
-    request: { 
-        pathParams: { 
-            profileId: 123 
-        } 
-    },
-    response: { 
-        status: 200 
+  states: [
+    { 
+      name: "a user exists", 
+      params: {
+        id: 123 
+      } 
     }
+  ],
+  request: { 
+    pathParams: { 
+      profileId: 123 
+    } 
+  },
+  response: { 
+    status: 200 
+  }
 })
 successResponseTest() {}
 ```
