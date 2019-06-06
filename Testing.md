@@ -181,6 +181,14 @@ class GetFundingSources {
   notAuthorizedResponse(@body body: NotAuthorizedError) {
 
   @test({
+      states: [
+        {
+          name: 'an auth session exists',
+          params: {
+            authentication_token: 'secret'
+          }
+        }
+      ],
       request: {
         headers: {
           authToken: 'secret'
