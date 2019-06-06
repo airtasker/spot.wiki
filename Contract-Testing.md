@@ -27,7 +27,7 @@ With this in mind, contract tests should focus on _how_ a provider responds, not
 
 **Assumptions**
 
-1. A reasonable assumption must be made that the provider uses the same serializeration format for any response status code returned.
+1. A reasonable assumption must be made that the provider uses the same serializeration format for a response status code returned by a given endpoint.
 1. Consumers must trust that the provider service has implemented its business logic correctly.
 
 ### Case Study
@@ -76,7 +76,7 @@ Expect: response.body === { error: String }
 
 We are now in the realm of functional testing. The test case is testing that the _User Service_ has implemented its validation rules correctly. These tests should be covered in the _User Service_'s codebase.
 
-**But why?!**
+**But why?**
 
 Let's compare the expectations between the two failure cases:
 
@@ -115,23 +115,67 @@ Consumer applications should be relatively unaffected by such a change as the co
 
 - For happy path test cases, construct requests which are unlikely to ever cause errors
 - For failure test cases, construct requests that break some rule that is likely to never change
+- Provide one good test case for every response code
 
-<!-- The following article from the folks over at the Pact Foundation describe the depth of contract testing very well: [Pact Foundation - Contract Tests vs Functional Tests](https://docs.pact.io/best_practices/consumer/contract_tests_not_functional_tests). The examples provided use the PACT specification, however the same basic principles of contract testing are applicable to Spot contract testing too. -->
+## Spot Test Runner
 
-## Testing Strategy
+The Spot contract testing strategy is inspired by [Pact Contract Testing](https://docs.pact.io/how_pact_works).
 
-Diagram to illustrate how a test runner works
+[[/images/spot_contract_test_runner.svg|Spot Test Runner]]
 
-Tests must run in isolation. Why?
+Given the following contract and test case, the test runner will execute the following steps:
 
-- POST state/initialize (before each)
-- POST state/setup \*n (before)
-- Request under test
-- POST state/teardown (after each)
+`yarn spot test api.ts -u http://companyservice`
 
-### Provider States
+- `POST http://companyservice/state/initialize`
+  - This initial request allows the provider a chance to setup any baseline data required for it to function.
+  - It is expected that the provider return a `200` status code response to indicate successful processing.
+- `POST http://companyservice/state/setup { "name": "a company exists", "params": { "id": "apple" } }`
+  - This is dictated by the test case `states` property and may be performed multiple times if more than one state is defined. The states define the state that the provider must be in for the current test case to succeed.
+  - It is expected that the provider return a `200` status code response to indicate successful processing.
+- `GET http://companyservice/companies/apple`
+  - This is the request under test.
+- The test runner compares the response from the request under test with the expected response shape (including HTTP status, headers and body) and outputs the result.
+- `POST http://companyservice/state/teardown`
+  - This final request allows the provider a chance to reset all of its state and data after a test is performed.
+  - It is expected that the provider return a `200` status code response to indicate successful processing.
 
-Anatomy of a provider state
+```ts
+@endpoint({
+  method: "GET",
+  path: "/companies/:id"
+})
+class GetCompany {
+  @request
+  request(@pathParams pathParams: { id: String }) {}
+
+  @response({ status: 200 })
+  successResponse(
+    @headers
+    headers: {
+      "My-Response-Header": String;
+    },
+    @body body: CompanyBody
+  ) {}
+
+  @test({
+    states: [{ name: "a company exists", params: { id: "apple" } }]
+    request: {
+      pathParams: {
+        id: "apple"
+      }
+    },
+    response: {
+      status: 200
+    }
+  })
+  successTest() {}
+}
+
+interface CompanyBody {
+  name: String;
+}
+```
 
 ## How to write tests cases
 
@@ -214,19 +258,17 @@ For example, to test a `401` status code:
 
 ```ts
 @test({
-    // violating the contract by not including auth token header
-    request: {
-      queryParams: {
-        amount: 999
-      }
-    },
-    response: {
-      status: 401
+  // violating the contract by not including auth token header
+  request: {
+    queryParams: {
+      amount: 999
     }
   },
-  {
-    allowInvalidRequest: true // tells the Spot test runner to skip contract validation
-  })
+  response: {
+    status: 401
+  }
+},
+{ allowInvalidRequest: true }) // tells the Spot test runner to skip request validation
 notAuthorizedTest() {}
 ```
 
@@ -236,18 +278,18 @@ In this case, try to choose values which are likely to remain invalid in the fut
 
 ```ts
 @test({
-    request: {
-      headers: {
-        authToken: 'secret'
-      },
-      queryParams: {
-        amount: -999 // negative amount is definitely not allowed
-      }
+  request: {
+    headers: {
+      authToken: 'secret'
     },
-    response: {
-      status: 400
+    queryParams: {
+      amount: -999 // negative amount is definitely not allowed
     }
-  })
+  },
+  response: {
+    status: 400
+  }
+})
 badRequestTest() {}
 ```
 
@@ -256,13 +298,13 @@ Avoid this approach unless the first approach is not possible to trigger the des
 #### A complete example of a contract with test cases
 
 ```ts
-@endpoint({ method: "GET", path: "funding_source/"})
+@endpoint({ method: "GET", path: "/funding_source" })
 class GetFundingSources {
   @request
   request(
     @headers
     headers: {
-      authToken: string
+      authToken: String
     },
     @queryParams
     queryParams: {
@@ -270,66 +312,64 @@ class GetFundingSources {
     }
   ) {}
 
-  @response({status: 200})
+  @response({ status: 200 })
   response(@body body: Response) {}
 
-  @response({status: 400})
+  @response({ status: 400 })
   badRequestResponse(@body body: BadRequestError) {
 
-  @response({status: 401})
+  @response({ status: 401 })
   notAuthorizedResponse(@body body: NotAuthorizedError) {
 
   @test({
-      states: [
-        {
-          name: 'an auth session exists',
-          params: {
-            authentication_token: 'secret'
-          }
+    states: [
+      {
+        name: 'an auth session exists',
+        params: {
+          authentication_token: 'secret'
         }
-      ],
-      request: {
-        headers: {
-          authToken: 'secret'
-        },
-        queryParams: {
-          amount: 999
-        }
-      },
-      response: {
-        status: 200
       }
-    })
+    ],
+    request: {
+      headers: {
+        authToken: 'secret'
+      },
+      queryParams: {
+        amount: 999
+      }
+    },
+    response: {
+      status: 200
+    }
+  })
   successResponseTest() {}
 
   @test({
-      request: {
-        headers: {
-          authToken: 'secret'
-        },
-        queryParams: {
-          amount: -999
-        }
+    request: {
+      headers: {
+        authToken: 'secret'
       },
-      response: {
-        status: 400
+      queryParams: {
+        amount: -999
       }
-    })
+    },
+    response: {
+      status: 400
+    }
+  })
   badRequestTest() {}
 
   @test({
-      request: {
-        queryParams: {
-          amount: 999
-        }
-      },
-      response: {
-        status: 401
+    request: {
+      queryParams: {
+        amount: 999
       }
     },
-    {
-      allowInvalidRequest: true
-    })
+    response: {
+      status: 401
+    }
+  },
+  { allowInvalidRequest: true })
   notAuthorizedTest() {}
 }
 ```
@@ -338,13 +378,48 @@ class GetFundingSources {
 
 ### Configuration
 
+The test runner command requires a base URL to be configured via the `-u` option:
+
+```sh
+yarn spot test api.ts -u http://mybaseurl
+```
+
+The state change routes will default to:
+
+- `{BASE_URL}/state/initialize`
+- `{BASE_URL}/state/setup`
+- `{BASE_URL}/state/teardown`
+
+The state change routes can be customised via the `-s` option:
+
+```sh
+yarn spot test api.ts -u http://mybaseurl -s http://someotherurl/somepath
+```
+
+This will configure the state change routes to:
+
+- `http://someotherurl/somepath/initialize`
+- `http://someotherurl/somepath/setup`
+- `http://someotherurl/somepath/teardown`
+
 ### Test Commands
 
-- Running all tests
-- Running individual tests
+To run all tests from a contract:
+
+```sh
+yarn spot test api.ts -u http://mybaseurl
+```
+
+To run an individual test:
+
+```sh
+yarn spot test api.ts -u http://mybaseurl -t GetCompany:successTest
+```
 
 ### Debugging
 
-Debugging flag
+To enable debug logs:
 
-## Setting up a provider for testing
+```sh
+yarn spot test api.ts -u http://mybaseurl --debug
+```
