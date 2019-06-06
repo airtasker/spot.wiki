@@ -1,4 +1,4 @@
-# Contract Testing
+# Spot Contract Testing
 
 **_Some of concepts and examples presented here have been directly sourced and/or repurposed from the articles found here: [Pact Foundation](https://docs.pact.io/)_**
 
