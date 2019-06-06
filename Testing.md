@@ -36,11 +36,11 @@ Anatomy of a provider state
 ## How to write tests cases
 
 Test cases provide the necessary information for the Spot test runner to execute tests against the provider.
-A test case can be defined as `@test` annotated method and that has three properties - `states`, `request` and `response`.
+A test case can be defined as a `@test` annotated method that has three properties - `states`, `request` and `response`.
 
 ### States
 
-The state object consists of a `name` property and a `params` object. `name` should be unique and describe what state is being set up.
+It's a collection of state objects. Each state object consists of a `name` property and a `params` object. `name` should be unique and describe what state is being set up.
 The `params` object is used to provide extra data for a state. For example, to ensure a user exists with the id 123:
 
 ```ts
@@ -54,7 +54,8 @@ states: [
 ];
 ```
 
-A more complex example:
+The state objects will be processed in the specified order. That way you can chain state objects to build a more compex state, for example:
+
 
 ```ts
 states: [
