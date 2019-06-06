@@ -33,11 +33,54 @@ Anatomy of a provider state
 
 ## How to write tests cases
 
-Test cases provide the necessary information for the Spot test runner to execute tests against the provider. Test properties are defined on `@test` annotated methods:
+Test cases provide the necessary information for the Spot test runner to execute tests against the provider. 
+A test case can be defined as `@test` annotated method and that has three properties - `states`, `request` and `response`.
 
-### Response
+### States
 
-Name your test
+The state object consists of a `name` property and a `params` object. `name` should be unique and describe what state is being set up. 
+The `params` object is used to provide extra data for a state. For example, to ensure a user exists with the id "123":
+
+```ts
+states: [
+  {
+    name: 'a user exists',
+    params: {
+      id: '123'
+    }
+  }
+]
+```
+
+
+A more complex example:
+
+```ts
+states: [
+  {
+    name: "a user exists",
+    params: {
+      id: "123"
+    }
+  },
+  {
+    name: "an auth session exists",
+    params: {
+      auth_token: "token",
+      user_id: "123"
+    }
+  },
+  {
+    name: "a booking exists",
+    params: {
+      id: "abc",
+      poster_id: "123"
+    }
+  }
+]
+```
+
+It is the responsibility of the provider to ensure the states are set up correctly.
 
 ### Request
 
@@ -53,9 +96,15 @@ Avoid this approach unless the first approach is not possible to trigger the des
 
 Example
 
-### States
 
-params - this is where the provider team can help you out in
+### Response
+
+
+```ts
+response: {
+  status: 200
+}
+```
 
 ## How to run tests
 
