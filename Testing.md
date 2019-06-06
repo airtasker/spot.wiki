@@ -139,7 +139,7 @@ In this case, try to choose values which are likely to remain invalid in the fut
 @test({
     request: {
       headers: {
-        auth_token: 'secret'
+        authToken: 'secret'
       },
       queryParams: {
         amount: -999 // negative amount is definitely not allowed
@@ -183,7 +183,7 @@ class GetFundingSources {
   @test({
       request: {
         headers: {
-          auth_token: 'secret'
+          authToken: 'secret'
         },
         queryParams: {
           amount: 999
@@ -198,7 +198,7 @@ class GetFundingSources {
   @test({
       request: {
         headers: {
-          auth_token: 'secret'
+          authToken: 'secret'
         },
         queryParams: {
           amount: -999
