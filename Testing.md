@@ -12,9 +12,9 @@ The Provider service of a Spot contract must be tested to ensure conformance to 
 
 _Backwards Compatibility_: Contract testing also enables services to confidently remain backwards compatible. See [Backwards Compatibility](Backwards-Compatibility).
 
-## What to test / What not to test
+## Contract Tests vs Functional Tests
 
-Functional vs non-functional testing
+The following article from the folks over at the Pact Foundation describe the depth of contract testing very well: [Pact Foundation - Contract Tests vs Functional Tests](https://docs.pact.io/best_practices/consumer/contract_tests_not_functional_tests). The examples provided use the PACT specification, however the same basic principles of contract testing are applicable to Spot contract testing too.
 
 ## Testing Strategy
 
@@ -33,25 +33,24 @@ Anatomy of a provider state
 
 ## How to write tests cases
 
-Test cases provide the necessary information for the Spot test runner to execute tests against the provider. 
+Test cases provide the necessary information for the Spot test runner to execute tests against the provider.
 A test case can be defined as `@test` annotated method and that has three properties - `states`, `request` and `response`.
 
 ### States
 
-The state object consists of a `name` property and a `params` object. `name` should be unique and describe what state is being set up. 
+The state object consists of a `name` property and a `params` object. `name` should be unique and describe what state is being set up.
 The `params` object is used to provide extra data for a state. For example, to ensure a user exists with the id "123":
 
 ```ts
 states: [
   {
-    name: 'a user exists',
+    name: "a user exists",
     params: {
-      id: '123'
+      id: "123"
     }
   }
-]
+];
 ```
-
 
 A more complex example:
 
@@ -77,7 +76,7 @@ states: [
       poster_id: "123"
     }
   }
-]
+];
 ```
 
 It is the responsibility of the provider to ensure the states are set up correctly.
@@ -96,13 +95,11 @@ Avoid this approach unless the first approach is not possible to trigger the des
 
 Example
 
-
 ### Response
-
 
 ```ts
 response: {
-  status: 200
+  status: 200;
 }
 ```
 
