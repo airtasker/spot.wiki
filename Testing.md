@@ -63,7 +63,7 @@ states: [
       id: 123
     }
   }
-];
+]
 ```
 
 The state objects will be processed in the specified order. That way you can chain state objects to build a more compex state, for example:
@@ -90,55 +90,160 @@ states: [
       poster_id: 123
     }
   }
-];
+]
 ```
 
 It is the responsibility of the provider to ensure the states are set up correctly.
 
-### Request
-
-#### Sending a contractually invalid request
-
-when trying to trigger "error" responses, you may need to send an invalid request. To do this use the option `allowInvalidRequest: true` in the `@test` annotation. Be careful to choose request attributes that are extremely likely to remain invalid in the future. For example:
-
-Example
-
-#### Sending a contractually valid request
-
-Avoid this approach unless the first approach is not possible to trigger the desired error, you will need to send a valid request. In this case, try to choose values which are likely to remain invalid into the future.
-
-Example
-
 ### Response
+
+Specify a status code that corresponds with a particular response definition. If you are testing a successful response:
 
 ```ts
 response: {
-  status: 200;
+  status: 200
 }
 ```
 
-A complete test case example:
+ A not authorized error:
+
+```ts
+response: {
+  status: 401
+}
+```
+
+### Request
+
+This object provides request parameters that will be sent to the provider during the test run. 
+If you are writing a happy-path scenario the request will always conform to the contract. Certain failure scenarios, however, 
+might only be triggered by sending a contractually invalid request.
+
+#### Contractually invalid request to trigger an error
+ 
+To do this use the option `allowInvalidRequest: true` in the `@test` annotation. 
+For example, to test a `401` status code:
 
 ```ts
 @test({
-  states: [
-    {
-      name: "a user exists",
-      params: {
-        id: 123
+    // violating the contract by not including auth token header
+    request: {
+      queryParams: {
+        amount: 999
       }
-    }
-  ],
-  request: {
-    pathParams: {
-      profileId: 123
+    },
+    response: {
+      status: 401
     }
   },
-  response: {
-    status: 200
-  }
-})
-successResponseTest() {}
+  { 
+    allowInvalidRequest: true // tells the Spot test runner to skip contract validation
+  })
+notAuthorizedTest() {}
+```
+
+#### Contractually valid request to trigger an error
+
+In this case, try to choose values which are likely to remain invalid in the future, for example:
+
+```ts
+@test({
+    request: {
+      headers: {
+        authToken: 'secret'
+      },
+      queryParams: {
+        amount: -999 // negative amount is definitely not allowed
+      }
+    },
+    response: {
+      status: 400
+    }
+  })
+badRequestTest() {}
+```
+
+Avoid this approach unless the first approach is not possible to trigger the desired error.
+
+#### A complete example of a contract with test cases
+
+```ts
+@endpoint({ method: "GET", path: "funding_source/"})
+class GetFundingSources {
+  @request
+  request(
+    @headers
+    headers: {
+      authToken: string
+    },
+    @queryParams
+    queryParams: {
+      amount: Integer
+    }
+  ) {}
+
+  @response({status: 200}) 
+  response(@body body: Response) {}
+
+  @response({status: 400})
+  badRequestResponse(@body body: BadRequestError) {
+
+  @response({status: 401}) 
+  notAuthorizedResponse(@body body: NotAuthorizedError) {
+
+  @test({
+      states: [
+        {
+          name: 'an auth session exists',
+          params: {
+            authentication_token: 'secret'
+          }
+        }
+      ],
+      request: {
+        headers: {
+          authToken: 'secret'
+        },
+        queryParams: {
+          amount: 999
+        }
+      },
+      response: {
+        status: 200
+      }
+    })
+  successResponseTest() {}
+
+  @test({
+      request: {
+        headers: {
+          authToken: 'secret'
+        },
+        queryParams: {
+          amount: -999
+        }
+      },
+      response: {
+        status: 400
+      }
+    })
+  badRequestTest() {}
+
+  @test({
+      request: {
+        queryParams: {
+          amount: 999
+        }
+      },
+      response: {
+        status: 401
+      }
+    },
+    { 
+      allowInvalidRequest: true
+    })
+  notAuthorizedTest() {}
+}
 ```
 
 ## How to run tests
