@@ -196,7 +196,7 @@ interface CompanyBody {
 ## How to write test cases
 
 Test cases provide the necessary information for the Spot test runner to execute tests against the provider.
-A test case can be defined as a `@test` annotated method that has three properties - `states`, `request` and `response`.
+A test case can be defined as a `@test` annotated method that has three properties: `states`, `request` and `response`.
 
 ### States
 
@@ -204,6 +204,7 @@ It's a collection of state objects. Each state object consists of a `name` prope
 The `params` object is used to provide extra data for a state. For example, to ensure a user exists with the id 123:
 
 ```ts
+...
 states: [
   {
     name: "a user exists",
@@ -211,12 +212,13 @@ states: [
       id: 123
     }
   }
-];
+]
 ```
 
 The state objects will be processed in the specified order. That way you can chain state objects to build a more compex state, for example:
 
 ```ts
+...
 states: [
   {
     name: "a user exists",
@@ -238,7 +240,7 @@ states: [
       poster_id: 123
     }
   }
-];
+]
 ```
 
 It is the responsibility of the provider to ensure the states are set up correctly.
@@ -248,16 +250,18 @@ It is the responsibility of the provider to ensure the states are set up correct
 Specify a status code that corresponds with a particular response definition. If you are testing a successful response:
 
 ```ts
+...
 response: {
-  status: 200;
+  status: 200
 }
 ```
 
 A not authorized error:
 
 ```ts
+...
 response: {
-  status: 401;
+  status: 401
 }
 ```
 
