@@ -112,8 +112,7 @@ A complete test case example:
     states: [
         { 
             name: "a user exists", 
-            params: 
-            { 
+            params: {
                 id: 123 
             } 
         }
