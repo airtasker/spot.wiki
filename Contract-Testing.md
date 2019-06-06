@@ -1,6 +1,22 @@
-# Contract Testing [DRAFT]
+# Contract Testing
 
 **_Some of concepts and examples presented here have been directly sourced and/or repurposed from the articles found here: [Pact Foundation](https://docs.pact.io/)_**
+
+1. [Overview](#overview)
+1. [Contract Tests vs Functional Tests](#contract-tests-vs-functional-tests)
+   - [Case Study](#case-study)
+   - [Best Practice](#best-practice)
+1. [Spot Test Runner](#spot-test-runner)
+1. [How to write test cases](#how-to-write-test-cases)
+   - [States](#states)
+   - [Response](#response)
+   - [Request](#request)
+1. [How to run tests](#how-to-run-tests)
+   - [Configuration](#configuration)
+   - [Test Commands](#test-commands)
+   - [Debugging](#debugging)
+
+## Overview
 
 A contract is only useful if we can verify that both the consumers and provider adhere to it.
 
@@ -111,7 +127,7 @@ Received: response.status === 201
 
 Consumer applications should be relatively unaffected by such a change as the contract has not changed. However the provider service will cause the contract tests to fail by loosening validation rules.
 
-### Guidelines
+### Best Practice
 
 - For happy path test cases, construct requests which are unlikely to ever cause errors
 - For failure test cases, construct requests that break some rule that is likely to never change
@@ -177,7 +193,7 @@ interface CompanyBody {
 }
 ```
 
-## How to write tests cases
+## How to write test cases
 
 Test cases provide the necessary information for the Spot test runner to execute tests against the provider.
 A test case can be defined as a `@test` annotated method that has three properties - `states`, `request` and `response`.
