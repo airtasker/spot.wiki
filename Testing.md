@@ -1,10 +1,10 @@
 # Contract Testing [DRAFT]
 
-A contract is only useful if both the consumer and provider adhere to it. The consumers of a contract are clients that rely on the contract.
+A contract is only useful if both the consumer and provider adhere to it.
 
-**Consumer**
+**Consumers**
 
-Spot contracts are hand written, so clients should rely a client SDK generated from the contract to ensure conformance. Pragmatically speaking, the consumer of a Spot contract is the contract itself.
+The consumers of a contract are clients that rely on the contract. Spot contracts are hand written, so clients should rely a client SDK generated from the contract to ensure conformance. The consumers of a Spot contract are the code generation utilities that use the contract. Pragmatically speaking, consumers are conformant as long as the Spot contract itself is valid.
 
 **Provider**
 
