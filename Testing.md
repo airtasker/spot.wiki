@@ -8,15 +8,27 @@ The consumers of a contract are clients that rely on the contract. Spot contract
 
 **Provider**
 
-The Provider service of a Spot contract must be tested to ensure conformance to the contract. This ensures a Provider service can confidently release without breaking any reliant client applications. The following sections will detail how Spot contracts can be tested.
+The provider service of a Spot contract must be tested to ensure conformance to the contract. This ensures a provider service can confidently release without breaking any reliant client applications. The following sections will detail how Spot contracts can be tested.
 
 _Backwards Compatibility_: Contract testing also enables services to confidently remain backwards compatible. See [Backwards Compatibility](Backwards-Compatibility).
 
 ## Contract Tests vs Functional Tests
 
-The following article from the folks over at the Pact Foundation describe the depth of contract testing very well: [Pact Foundation - Contract Tests vs Functional Tests](https://docs.pact.io/best_practices/consumer/contract_tests_not_functional_tests). The examples provided use the PACT specification, however the same basic principles of contract testing are applicable to Spot contract testing too.
+The goal of contract testing is to verify that the shape of data returned by a provider meets consumer expectations. Contract tests help to identify:
 
-Functional vs non-functional testing
+- potential bugs in consumer applications
+- misunderstandings about provider endpoints or responses
+
+The confidence gained from contract tests allows a consumer application to gracefully handle any response returned by the provider service.
+
+With this in mind, contract tests should focus on _how_ a provider responds, not _why_ it responds a certain way. Functional testing of complex business logic should be left to the provider to test.
+
+**Assumptions**
+
+1. A reasonable assumption must be made that the provider uses the same serializeration format for any response status code returned.
+1. Consumers must trust that the provider service has implemented its business logic correctly.
+
+<!-- The following article from the folks over at the Pact Foundation describe the depth of contract testing very well: [Pact Foundation - Contract Tests vs Functional Tests](https://docs.pact.io/best_practices/consumer/contract_tests_not_functional_tests). The examples provided use the PACT specification, however the same basic principles of contract testing are applicable to Spot contract testing too. -->
 
 ## Testing Strategy
 
@@ -55,7 +67,6 @@ states: [
 ```
 
 The state objects will be processed in the specified order. That way you can chain state objects to build a more compex state, for example:
-
 
 ```ts
 states: [
