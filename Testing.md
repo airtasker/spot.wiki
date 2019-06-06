@@ -1,6 +1,8 @@
 # Contract Testing [DRAFT]
 
-A contract is only useful if both the consumers and provider adhere to it.
+**_Some of concepts and examples presented here have been directly sourced and/or repurposed from the articles found here: [Pact Foundation](https://docs.pact.io/)_**
+
+A contract is only useful if we can verify that both the consumers and provider adhere to it.
 
 **Consumers**
 
@@ -27,6 +29,92 @@ With this in mind, contract tests should focus on _how_ a provider responds, not
 
 1. A reasonable assumption must be made that the provider uses the same serializeration format for any response status code returned.
 1. Consumers must trust that the provider service has implemented its business logic correctly.
+
+### Case Study
+
+Consider a _User Service_ that allows clients register users. A happy path test case may look like:
+
+```
+POST /users
+{
+  username: "johnsmith",
+  email: "johnsmith@user.com",
+  firstName: "John",
+  lastName: "Smith"
+}
+
+Expect: response.status === 201
+```
+
+To avoid a misunderstanding of how the provider behaves, we must also test other response codes. A typical failure test case may look like:
+
+```
+POST /users
+{
+  username: "",
+  email: "johnsmith@user.com",
+  firstName: "John",
+  lastName: "Smith"
+}
+
+Expect: response.status === 400
+Expect: response.body === { error: String }
+```
+
+The provider team have now indicated that the `username` must not exceed 20 characters in length. At this point it may become very tempting to add a new test case:
+
+```
+POST /users
+{
+  username: "username_with_21_char",
+  ...
+}
+
+Expect: response.status === 400
+Expect: response.body === { error: String }
+```
+
+We are now in the realm of functional testing. The test case is testing that the _User Service_ has implemented its validation rules correctly. These tests should be covered in the _User Service_'s codebase.
+
+**But why?!**
+
+Let's compare the expectations between the two failure cases:
+
+```
+Expect: response.status === 400
+Expect: response.body === { error: String }
+```
+
+```
+Expect: response.status === 400
+Expect: response.body === { error: String }
+```
+
+They are identical! The consumer application will react to both in the same way. We don't really care about the individual business rules, we care about how the _User Service_ responds when something goes wrong.
+
+**But more testing is good right?**
+
+Consider now the scenario where the business rules change. The provider service has now increased the maximum allowed length for the `username` to 25 characters. Now the test case fails:
+
+```
+POST /users
+{
+  username: "usernamewith_21_chars",
+  ...
+}
+
+Expect: response.status === 400
+Expect: response.body === { error: String }
+
+Received: response.status === 201
+```
+
+Consumer applications should be relatively unaffected by such a change as the contract has not changed. However the provider service will cause the contract tests to fail by loosening validation rules.
+
+### Guidelines
+
+- For happy path test cases, construct requests which are unlikely to ever cause errors
+- For failure test cases, construct requests that break some rule that is likely to never change
 
 <!-- The following article from the folks over at the Pact Foundation describe the depth of contract testing very well: [Pact Foundation - Contract Tests vs Functional Tests](https://docs.pact.io/best_practices/consumer/contract_tests_not_functional_tests). The examples provided use the PACT specification, however the same basic principles of contract testing are applicable to Spot contract testing too. -->
 
@@ -63,7 +151,7 @@ states: [
       id: 123
     }
   }
-]
+];
 ```
 
 The state objects will be processed in the specified order. That way you can chain state objects to build a more compex state, for example:
@@ -90,7 +178,7 @@ states: [
       poster_id: 123
     }
   }
-]
+];
 ```
 
 It is the responsibility of the provider to ensure the states are set up correctly.
@@ -101,27 +189,27 @@ Specify a status code that corresponds with a particular response definition. If
 
 ```ts
 response: {
-  status: 200
+  status: 200;
 }
 ```
 
- A not authorized error:
+A not authorized error:
 
 ```ts
 response: {
-  status: 401
+  status: 401;
 }
 ```
 
 ### Request
 
-This object provides request parameters that will be sent to the provider during the test run. 
-If you are writing a happy-path scenario the request will always conform to the contract. Certain failure scenarios, however, 
+This object provides request parameters that will be sent to the provider during the test run.
+If you are writing a happy-path scenario the request will always conform to the contract. Certain failure scenarios, however,
 might only be triggered by sending a contractually invalid request.
 
 #### Contractually invalid request to trigger an error
- 
-To do this use the option `allowInvalidRequest: true` in the `@test` annotation. 
+
+To do this use the option `allowInvalidRequest: true` in the `@test` annotation.
 For example, to test a `401` status code:
 
 ```ts
@@ -136,7 +224,7 @@ For example, to test a `401` status code:
       status: 401
     }
   },
-  { 
+  {
     allowInvalidRequest: true // tells the Spot test runner to skip contract validation
   })
 notAuthorizedTest() {}
@@ -182,13 +270,13 @@ class GetFundingSources {
     }
   ) {}
 
-  @response({status: 200}) 
+  @response({status: 200})
   response(@body body: Response) {}
 
   @response({status: 400})
   badRequestResponse(@body body: BadRequestError) {
 
-  @response({status: 401}) 
+  @response({status: 401})
   notAuthorizedResponse(@body body: NotAuthorizedError) {
 
   @test({
@@ -239,7 +327,7 @@ class GetFundingSources {
         status: 401
       }
     },
-    { 
+    {
       allowInvalidRequest: true
     })
   notAuthorizedTest() {}
