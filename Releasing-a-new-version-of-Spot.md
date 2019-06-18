@@ -7,7 +7,7 @@ To release a new version of Spot, you need two steps:
 3. Run `yarn prepack`, which will update `README.md` automatically.
 4. Send a PR with the changes with the PR and commit message: **`Release [version]`**.
     - Example: `Release v0.1.2`
-5. Merge the PR into master with the squashed commit message: **`Release [version]`**.
+5. Merge the PR into master with the same squashed commit message.
 
 # Create a release on GitHub
 
