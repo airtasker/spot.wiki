@@ -1,6 +1,6 @@
 # Spot Contract Testing
 
-**_Some of concepts and examples presented here have been directly sourced and/or repurposed from the articles found here: [Pact Foundation](https://docs.pact.io/)_**
+**_Many of the concepts and examples presented here have been directly sourced and/or repurposed from the articles found here: [Pact Foundation](https://docs.pact.io/)_**
 
 1. [Overview](#overview)
 1. [Contract Tests vs Functional Tests](#contract-tests-vs-functional-tests)
