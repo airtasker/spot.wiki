@@ -56,7 +56,7 @@ To make effective use of Spot, we recommend adopting one of two workflows depend
 - Requires consumer team to be diligent in placing features behind build and/or feature flags
 - Requires consumer team to co-ordinate with the provider team to enable features
 
-[[/images/spot_workflow_terran.svg|Spot Terran Workflow]]
+[[/images/spot_workflow_draft.svg|Spot Terran Workflow]]
 
 - **Consumer & Provider Teams**
 
