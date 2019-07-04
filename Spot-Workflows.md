@@ -61,32 +61,38 @@ To make effective use of Spot, we recommend adopting one of two workflows depend
 - **Consumer & Provider Teams**
 
   1. Checkout new `feature` branch in contract repository
-  1. Collaborate new contract updates
-  1. Continually run contract tests against latest released version of provider service
+  1. Collaborate on new contract updates marking new endpoint as `@draft`
+  1. Run contract tests against latest released version of provider service
   1. Merge feature into `master` branch when tests pass
-  1. Generate consumer SDK
+  1. Generate consumer SDK (including endpoint with draft)
+  1. Wait for provider team to implement `@draft` endpoint
+  1. Remove `@draft` from implemented endpoints
+  1. Merge updated contract when tests pass
+  1. Generate consumer SDK (including production ready endpoint)
 
 - **Provider Team**
 
   1. Checkout new `feature` branch in provider repository
-  1. Implement mock responses
-  1. Run contract tests against branched contract
-  1. Complete and merge feature into `master` branch
-  1. Release
-  1. Checkout new `feature` branch
-  1. Replace mock responses with real implementation
-  1. Merge feature into `master` branch
+  1. Implement new endpoint
+  1. Manually run relevant tests using the Spot Test Runner's `--includeDraft` flag
+  1. Merge feature into `master` branch when tests pass
   1. Release
 
 - **Consumer Team**
 
   1. Checkout new `feature` branch in consumer repository
-  1. Install consumer SDK
+  1. Install consumer SDK (including endpoint with draft)
   1. Implement feature using Spot Mock Server to test during development
-  1. Ensure feature is disabled via a build/feature flag
-  1. Complete and merge feature into `master` branch
+  1. Complete feature
+  1. Optional steps (if provider implementation not ready):
+     1. Ensure feature is disabled via a build/feature flag
+     1. Merge feature into `master` branch
+     1. Release
+     1. Checkout new `feature` branch
+  1. Install consumer SDK (including production ready endpoint)
+  1. Merge feature into `master` branch
   1. Release
-  1. Co-ordinate with provider team to enable feature
+  1. Co-ordinate with provider team to enable feature (if feature flagged)
 
 ### Provider Mocking
 
