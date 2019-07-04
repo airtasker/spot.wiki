@@ -82,7 +82,7 @@ To make effective use of Spot, we recommend adopting one of two workflows depend
 
   1. Checkout new `feature` branch in consumer repository
   1. Install consumer SDK (including endpoint with draft)
-  1. Implement feature using Spot Mock Server to test during development
+  1. Implement feature using [Spot Mock Server](#mock-server) to test during development
   1. Complete feature
   1. Optional steps (if provider implementation not ready):
      1. Ensure feature is disabled via a build/feature flag
@@ -94,16 +94,14 @@ To make effective use of Spot, we recommend adopting one of two workflows depend
   1. Release
   1. Co-ordinate with provider team to enable feature (if feature flagged)
 
-### Provider Mocking
+### Mock Server
 
-In order to encourage contract tests to be written alongside the contract itself, the Provider service can quickly mock out any responses. This allows the contract updates to be swiftly merged in a passing state. The Provider team can then proceed to replace to mock with the real implementation - with tests already running!
+[[/images/spot_mock_server.svg|Spot Mock Server]]
 
-To facilitate mocking, the Spot test runner can be configured to indiscriminately pass a test if the Provider service returns a response including the header `X-Spot-Test-Mock=true`:
+Developers can use the Spot Mock Service as a proxy to provide mocked responses for `@draft` endpoints during development.
 
-```bash
-yarn spot test api.ts -u http://mybaseurl --allow-test-mocks
-```
+**TODO: spot command to start this up**
 
 ### Consumer Release
 
-As Provider implementations against the `master` branch of the contract are not necessarily truly compatible (possibly mocked), the Consumer team must build features using new endpoints behind build/feature flags and co-ordinate with the Provider team before enabling the features.
+As Provider implementations against the `master` branch of the contract do not test against `@draft` endpoints they are not 100% compatible with the entire contract. Consumer team must be careful when using SDKs features based on these endpoints. They should build features using `@draft` endpoints behind build/feature flags and ensure SDKs are updated when endpoints become production ready and co-ordinate with the Provider team before enabling the features.
