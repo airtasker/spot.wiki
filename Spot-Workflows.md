@@ -1,10 +1,10 @@
-# Spot Workflows [DRAFT]
+# Spot Workflows
 
 To make effective use of Spot, we recommend adopting one of two workflows depending on the constraints of your development environment.
 
-[**Vulcan Workflow**](#vulcan-workflow) - strict logic and reason
+[**Vulcan Workflow**](#vulcan-workflow)
 
-[**Terran Workflow**](#terran-workflow) - a human element
+[**Terran Workflow**](#terran-workflow) - when long lived feature branches are not an option
 
 ## Vulcan Workflow
 
@@ -40,7 +40,7 @@ To make effective use of Spot, we recommend adopting one of two workflows depend
 
   1. Checkout new `feature` branch in consumer repository
   1. Install BETA consumer SDK
-  1. Implement feature using Spot Mock Server to test during development
+  1. Implement feature using [Spot Mock Server](#mock-server) to test during development
   1. Install PRODUCTION consumer SDK when ready
   1. Complete and merge feature into `master` branch
   1. Release
@@ -57,6 +57,29 @@ To make effective use of Spot, we recommend adopting one of two workflows depend
 - Requires consumer team to co-ordinate with the provider team to enable features
 
 [[/images/spot_workflow_draft.svg|Spot Terran Workflow]]
+
+### @draft decorator
+
+The `@draft` decorator when applied to an `@endpoint` will indicate that an endpoint may not be implemented yet, is still subject to change and should not be used in a production environment.
+
+```ts
+import { draft, endpoint } from "@airtasker/spot";
+
+@draft
+@endpoint({
+  method: "POST",
+  path: "/users"
+})
+class CreateUser { ... }
+```
+
+Contract verification tests for a `@draft` endpoint should be excluded until the `@draft` decorator is removed in a subsequent contract update.
+
+The Spot test runner is configurable to run `@draft` contract tests on demand for development purposes:
+
+```sh
+$ yarn spot test api.ts --includeDraft ...
+```
 
 - **Consumer & Provider Teams**
 
@@ -94,14 +117,16 @@ To make effective use of Spot, we recommend adopting one of two workflows depend
   1. Release
   1. Co-ordinate with provider team to enable feature (if feature flagged)
 
-### Mock Server
-
-[[/images/spot_mock_server.svg|Spot Mock Server]]
-
-Developers can use the Spot Mock Service as a proxy to provide mocked responses for `@draft` endpoints during development.
-
-**TODO: spot command to start this up**
-
 ### Consumer Release
 
 As Provider implementations against the `master` branch of the contract do not test against `@draft` endpoints they are not 100% compatible with the entire contract. Consumer team must be careful when using SDKs features based on these endpoints. They should build features using `@draft` endpoints behind build/feature flags and ensure SDKs are updated when endpoints become production ready and co-ordinate with the Provider team before enabling the features.
+
+## Mock Server
+
+[[/images/spot_mock_server.svg|Spot Mock Server]]
+
+Clients will require mocked responses during development which the provider will not be able to immediately provide. Instead, SDK libraries should be configured to route `@draft` endpoints using a base path prepended with `/_draft/`.
+
+Developers can use then use Spot Mock Service as a proxy to provide mocked responses for `@draft` endpoints during development.
+
+**TODO: spot command to start this up**
