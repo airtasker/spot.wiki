@@ -241,10 +241,12 @@ See [Testing](#6-testing) for testing guidelines.
 | ---------- | --------------------------------------------------------------------------- | --------------------- |
 | `null`     | The null value                                                              | `avatar: null`        |
 | `String`   | A string value                                                              | `name: String`        |
-| `Integer`  | An integer (alias for Int32)                                                | `age: Integer`        |
+| `Integer`  | An integer (alias for `Int32`)                                              | `age: Integer`        |
 | `Int32`    | A 32-bit integer                                                            | `age: Int32`          |
 | `Int64`    | A 64-bit integer                                                            | `timestamp: Int64`    |
+| `Number`   | An floating point number (alias for `Float`)                                | `average: Float`      |
 | `Float`    | An floating point number                                                    | `average: Float`      |
+| `Double`   | A double precision floating point number                                    | `average: Double`     |
 | `boolean`  | A boolean value                                                             | `isAdmin: boolean`    |
 | `Date`     | A `full-date` as defined by https://tools.ietf.org/html/rfc3339#section-5.6 | `dateOfBirth: Date`   |
 | `DateTime` | A `date-time` as defined by https://tools.ietf.org/html/rfc3339#section-5.6 | `createdAt: DateTime` |
