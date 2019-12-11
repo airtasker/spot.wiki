@@ -215,7 +215,7 @@ We recommend building a custom test matcher in your testing framework to transfo
 
 The Spot validation server is **strict with request validation**. Extra headers, query parameters and body fields will return violations. This encourages providers to construct realistic requests during testing and reduces the chance of extra data resulting in a false positive. The validation server is **not strict with response validation** as any extra data should be ignored by clients.
 
-Returned violations come with a `type` field:
+Returned violations come with a `type` field. The `type` can be used to filter violations. This can be useful to ignore some expected violations. For example - in order to produce a `400` response, sometimes it may be required to construct a request body that does not conform to the contract.
 
 | Type                               | Reason                                                                                                   |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -235,8 +235,6 @@ Returned violations come with a `type` field:
 | `response_header_type_disparity`   | a provided response header's value does not conform to the type defined on the contract                  |
 | `undefined_response_body`          | a response body was provided but no response body is defined on the contract                             |
 | `response_body_type_disparity`     | the provided response body's value does not conform to the type defined on the contract                  |
-
-The `type` can be used to filter violations. This can be useful to ignore some expected violations. For example - in order to produce a `400` response, sometimes it may be required to construct a request body that does not conform to the contract.
 
 ## ~~Spot Test Runner~~ [deprecated]
 
