@@ -217,22 +217,24 @@ The Spot validation server is **strict with request validation**. Extra headers,
 
 Returned violations come with a `type` field:
 
-- `undefined_endpoint`: the provided request path does not match an endpoint defined on the contract
-- `undefined_endpoint_response`: an endpoint was matched but the provided status code does not match any response defined on the contract
-- `required_request_header_missing`: the provided request headers do not contain a required request header defined on the contract
-- `undefined_request_header`: a provided request header is not defined on the contract
-- `request_header_type_disparity`: a provided request header's value does not conform to the type defined on the contract
-- `path_param_type_disparity`: a path parameter does not conform to the type defined on the contract
-- `required_query_param_missing`: the provided query parameters do not contain a required query parameter defined on the contract
-- `undefined_query_param`: a provided query parameter is not defined on the contract
-- `query_param_type_disparity`: a provided query parameter's value does not conform to the type defined on the contract
-- `undefined_request_body`: a request body was provided but no request body is defined on the contract
-- `request_body_type_disparity`: the provided request body's value does not conform to the type defined on the contract
-- `required_response_header_missing`: the provided response headers does not contain a required request header defined on the contract
-- `undefined_response_header`: a provided response header is not defined on the contract
-- `response_header_type_disparity`: a provided response header's value does not conform to the type defined on the contract
-- `undefined_response_body`: a response body was provided but no response body is defined on the contract
-- `response_body_type_disparity`: the provided response body's value does not conform to the type defined on the contract
+| Type                               | Reason                                                                                                   |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `undefined_endpoint`               | the provided request path does not match an endpoint defined on the contract                             |
+| `undefined_endpoint_response`      | an endpoint was matched but the provided status code does not match any response defined on the contract |
+| `required_request_header_missing`  | the provided request headers do not contain a required request header defined on the contract            |
+| `undefined_request_header`         | a provided request header is not defined on the contract                                                 |
+| `request_header_type_disparity`    | a provided request header's value does not conform to the type defined on the contract                   |
+| `path_param_type_disparity`        | a path parameter does not conform to the type defined on the contract                                    |
+| `required_query_param_missing`     | the provided query parameters do not contain a required query parameter defined on the contract          |
+| `undefined_query_param`            | a provided query parameter is not defined on the contract                                                |
+| `query_param_type_disparity`       | a provided query parameter's value does not conform to the type defined on the contract                  |
+| `undefined_request_body`           | a request body was provided but no request body is defined on the contract                               |
+| `request_body_type_disparity`      | the provided request body's value does not conform to the type defined on the contract                   |
+| `required_response_header_missing` | the provided response headers does not contain a required request header defined on the contract         |
+| `undefined_response_header`        | a provided response header is not defined on the contract                                                |
+| `response_header_type_disparity`   | a provided response header's value does not conform to the type defined on the contract                  |
+| `undefined_response_body`          | a response body was provided but no response body is defined on the contract                             |
+| `response_body_type_disparity`     | the provided response body's value does not conform to the type defined on the contract                  |
 
 The `type` can be used to filter violations. This can be useful to ignore some expected violations. For example - in order to produce a `400` response, sometimes it may be required to construct a request body that does not conform to the contract.
 
