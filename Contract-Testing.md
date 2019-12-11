@@ -213,7 +213,7 @@ We recommend building a custom test matcher in your testing framework to transfo
 
 #### Violations
 
-The Spot validation server is **strict with request validation**. Extra headers, query parameters and body fields will return violations. This encourages providers to ensure construct realistic requests during testing and reduces the chance of extra data resulting in a false positive. The validation server is **not strict with response validation** as any extra data should be ignored by clients.
+The Spot validation server is **strict with request validation**. Extra headers, query parameters and body fields will return violations. This encourages providers to construct realistic requests during testing and reduces the chance of extra data resulting in a false positive. The validation server is **not strict with response validation** as any extra data should be ignored by clients.
 
 Returned violations come with a `type` field:
 
