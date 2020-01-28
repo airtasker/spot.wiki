@@ -1,1 +1,1 @@
-Welcome to the spot wiki!
+To get started checkout the [Spot Guide](Guide)!
