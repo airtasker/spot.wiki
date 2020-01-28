@@ -171,68 +171,6 @@ interface GenericErrorBody {
 
 For details see [@defaultResponse](Spot-available-methods#defaultResponse), [@headers](Spot-available-methods#headers), [@pathParams](Spot-available-methods#pathparams) and [@body](Spot-available-methods#body).
 
-### Endpoint Tests
-
-What good is a contract if we can't prove the provider is fulfulling it? Test cases provide the necessary information for the Spot test runner to execute tests against the provider. Test properties are defined on `@test` annotated methods:
-
-```ts
-@endpoint({
-  method: "GET",
-  path: "/companies/:id"
-})
-class GetCompany {
-  @request
-  request(@pathParams pathParams: { id: String }) {}
-
-  @response({ status: 200 })
-  successResponse(
-    @headers
-    headers: {
-      "My-Response-Header": String;
-    },
-    @body body: CompanyBody
-  ) {}
-
-  @response({ status: 404 })
-  notFoundResponse(@body body: ErrorBody) {}
-
-  @test({
-    states: [{ name: "a company exists", params: { id: "apple" } }]
-    request: {
-      pathParams: {
-        id: "apple"
-      }
-    },
-    response: {
-      status: 200
-    }
-  })
-  successTest() {}
-
-  @test({
-    request: {
-      pathParams: {
-        id: "twitter"
-      }
-    },
-    response: {
-      status: 404
-    }
-  })
-  notFoundResponse() {}
-}
-
-interface CompanyBody {
-  name: String;
-}
-
-interface ErrorBody {
-  message: String;
-}
-```
-
-See [Testing](#6-testing) for testing guidelines.
-
 ## 4. Types
 
 ### Native Types
