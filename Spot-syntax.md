@@ -1,3 +1,8 @@
+- [@api](#api)
+- [@api](#api)
+- [@api](#api)
+- [@api](#api)
+
 ## `@api`
 
 Define an API. This is required and must only be defined once:
