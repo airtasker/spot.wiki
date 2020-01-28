@@ -178,12 +178,12 @@ Define a request for endpoints that require headers, path params, query params o
 
 ```TypeScript
 import {
+  body,
   endpoint,
-  request,
   headers,
   pathParams,
   queryParams,
-  body,
+  request,
   String
 } from "@airtasker/spot";
 
@@ -323,8 +323,7 @@ class GetUsers {
 Define request or response body:
 
 ```TypeScript
-
-import { body, endpoint, request, response, headers, Integer } from "@airtasker/spot";
+import { body, endpoint, request, response } from "@airtasker/spot";
 
 @endpoint({
   method: "POST",
@@ -332,14 +331,10 @@ import { body, endpoint, request, response, headers, Integer } from "@airtasker/
 })
 class CreateUser {
   @request
-  request(
-    @body body: CreateUserBody
-  ) {}
+  request(@body body: CreateUserBody) {}
 
   @response({ status: 201 })
-  response(
-    @body body: UserBody
-  ) {}
+  response(@body body: UserBody) {}
   //...
 }
 
@@ -355,10 +350,10 @@ interface UserBody {
 
 ### `@response`
 
-Define a known response for the endpoint. Responses are identified by their HTTP status code. `@response` can be used multiple times to define multiple responsees:
+Define a known response for the endpoint. Responses are identified by their HTTP status code. `@response` can be used multiple times to define multiple responses:
 
 ```TypeScript
-import { endpoint, request, response, body } from "@airtasker/spot";
+import { body, endpoint, request, response, String } from "@airtasker/spot";
 
 @endpoint({
   method: "POST",
@@ -366,7 +361,7 @@ import { endpoint, request, response, body } from "@airtasker/spot";
 })
 class CreateUser {
   @request
-  resquest(@body body: CreateUserRequest)
+  resquest(@body body: CreateUserRequest) {}
 
   @response({ status: 201 })
   successResponse(@body body: UserResponse) {}
@@ -378,18 +373,18 @@ class CreateUser {
 }
 
 interface CreateUserRequest {
-  firstName: string;
-  lastName: string;
+  firstName: String;
+  lastName: String;
 }
 
 interface UserResponse {
-  firstName: string;
-  lastName: string;
-  role: string;
+  firstName: String;
+  lastName: String;
+  role: String;
 }
 
 interface ApiError {
-  message: string;
+  message: String;
 }
 ```
 
@@ -402,7 +397,14 @@ interface ApiError {
 Define a default response for the endpoint. The default response represents the default format of a response when no other specific `@response` is matched (by status code). This can only be used once for an `@endpoint`:
 
 ```TypeScript
-import { endpoint, request, response, defaultResponse, body } from "@airtasker/spot";
+import {
+  body,
+  defaultResponse,
+  endpoint,
+  request,
+  response,
+  String
+} from "@airtasker/spot";
 
 @endpoint({
   method: "POST",
@@ -410,7 +412,7 @@ import { endpoint, request, response, defaultResponse, body } from "@airtasker/s
 })
 class CreateUser {
   @request
-  resquest(@body body: CreateUserRequest)
+  request(@body body: CreateUserRequest) {}
 
   @response({ status: 201 })
   successResponse(@body body: UserResponse) {}
@@ -422,18 +424,18 @@ class CreateUser {
 }
 
 interface CreateUserRequest {
-  firstName: string;
-  lastName: string;
+  firstName: String;
+  lastName: String;
 }
 
 interface UserResponse {
-  firstName: string;
-  lastName: string;
-  role: string;
+  firstName: String;
+  lastName: String;
+  role: String;
 }
 
 interface ApiError {
-  message: string;
+  message: String;
 }
 ```
 
