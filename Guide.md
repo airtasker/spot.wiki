@@ -244,7 +244,7 @@ See [Testing](#6-testing) for testing guidelines.
 | `Integer`  | An integer (alias for `Int32`)                                              | `age: Integer`        |
 | `Int32`    | A 32-bit integer                                                            | `age: Int32`          |
 | `Int64`    | A 64-bit integer                                                            | `timestamp: Int64`    |
-| `Number`   | An floating point number (alias for `Float`)                                | `average: Float`      |
+| `Number`   | A floating point number (alias for `Float`)                                 | `average: Number`     |
 | `Float`    | An floating point number                                                    | `average: Float`      |
 | `Double`   | A double precision floating point number                                    | `average: Double`     |
 | `boolean`  | A boolean value                                                             | `isAdmin: boolean`    |
@@ -274,7 +274,7 @@ class GetUsers {
 
 This is the most used data structure. Object properties can be of any type:
 
-`{ firstName: String, lastName: String, age: Integer }`
+`{ firstName: String; lastName: String; age: Integer }`
 
 ### Arrays
 
@@ -284,7 +284,7 @@ This is the most used data structure. Object properties can be of any type:
 
 Unions describe types that may be one of a list of types:
 
-`role: "superuser" | "admin" | "member"`, `param: string | number`
+`role: "superuser" | "admin" | "member"`, `param: String | Number`
 
 ### Custom Object Types
 
