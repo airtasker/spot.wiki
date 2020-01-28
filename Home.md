@@ -1,1 +1,1 @@
-To get started checkout the [Spot Guide](Guide)!
+To get started checkout the [Spot Guide](Spot-Guide)!
