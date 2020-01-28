@@ -443,17 +443,22 @@ interface ApiError {
 
 | Type       | Description                                                                 | Example                                                |
 | ---------- | --------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `string`   | A string value                                                              | `name: string`                                         |
-| `number`   | A number value                                                              | `numPencils: number`                                   |
-| `Integer`  | An integer                                                                  | `age: Integer`                                         |
+| `null`     | The null value                                                              | `details: null`                                        | 
+| `String`   | A string value                                                              | `name: String`                                         |
+| `Number`   | A number value (alias for Float)                                            | `percentage: Number`                                   |
+| `Float`    | A floating point number                                                     | `percentage: Float`                                    |
+| `Double`   | A double precision floating point number                                    | `percentage: Double`                                   |
+| `Integer`  | An integer value (alias for Int32)                                          | `age: Integer`                                         |
+| `Int32`    | A signed 32 bit integer                                                     | `age: Int32`                                           |
+| `Int64`    | A signed 64 bit integer                                                     | `numAtoms: Int64`                                      |
 | `boolean`  | A boolean value                                                             | `isAdmin: boolean`                                     |
 | `Date`     | A `full-date` as defined by https://tools.ietf.org/html/rfc3339#section-5.6 | `dateOfBirth: Date`                                    |
 | `DateTime` | A `date-time` as defined by https://tools.ietf.org/html/rfc3339#section-5.6 | `createdAt: DateTime`                                  |
 | Constant   | An exact value                                                              | `role: "admin"`                                        |
 | Union      | One-of                                                                      | `role: "admin" \| "member"`, `param: string \| number` |
-| Array      | Collection                                                                  | `nicknames: string[]`                                  |
-| Object     | An object matcher                                                           | `person: { firstName: string, lastName: string }`      |
+| Array      | Collection                                                                  | `nicknames: String[]`                                  |
+| Object     | An object                                                                   | `person: { firstName: String; lastName: String }`      |
 
-## Suppported HTTP Methods
+## Supported HTTP Methods
 
-`GET, HEAD, POST, PUT, DELETE, CONNECT, OPTIONS, TRACE, PATCH`
+`GET, POST, PUT, PATCH, DELETE`
