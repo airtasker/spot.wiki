@@ -61,7 +61,17 @@ For `id = [3,4,5]`:
 Define a HTTP endpoint for the API. An endpoint describes a particular HTTP action on a URL path:
 
 ```TypeScript
-import { endpoint, request, response, defaultResponse, headers, pathParams, queryParams, body } from "@airtasker/spot";
+import {
+  body,
+  defaultResponse,
+  endpoint,
+  headers,
+  pathParams,
+  queryParams,
+  request,
+  response,
+  String
+} from "@airtasker/spot";
 
 /** Retrieve all users */
 @endpoint({
@@ -74,7 +84,7 @@ class GetUsers {
   request(
     @queryParams
     queryParams: {
-      search?: string
+      search?: String;
     }
   ) {}
 
@@ -91,9 +101,10 @@ class GetUsers {
 class GetUser {
   @request
   request(
-    @pathParams: {
+    @pathParams
+    pathParams: {
       /** Unique user identifier */
-      id: string;
+      id: String;
     }
   ) {}
 
@@ -116,7 +127,7 @@ class CreateUser {
     @headers
     headers: {
       /** The authorization token */
-      "Authorization": string
+      Authorization: String;
     },
     @body body: CreateUserRequest
   ) {}
@@ -125,35 +136,33 @@ class CreateUser {
   successResponse(
     @headers
     headers: {
-      "Location": string
+      Location: String;
     },
     @body body: UserResponse
   ) {}
 
   @response({ status: 401 })
-  unauthorizedResponse(
-    @body body: ApiErrorResponse
-  )
+  unauthorizedResponse(@body body: ApiErrorResponse) {}
 
   @defaultResponse
   defaultResponse(@body body: ApiErrorResponse) {}
 }
 
 interface User {
-  firstName: string;
-  lastName: string;
+  firstName: String;
+  lastName: String;
 }
 
 type UserResponse = User;
 type UserListResponse = User[];
 
 interface CreateUserRequest {
-  firstName: string;
-  lastName: string;
+  firstName: String;
+  lastName: String;
 }
 
 interface ApiErrorResponse {
-  message: string;
+  message: String;
 }
 ```
 
@@ -168,7 +177,15 @@ interface ApiErrorResponse {
 Define a request for endpoints that require headers, path params, query params or request bodies:
 
 ```TypeScript
-import { endpoint, request, headers, pathParams, queryParams, body } from "@airtasker/spot";
+import {
+  endpoint,
+  request,
+  headers,
+  pathParams,
+  queryParams,
+  body,
+  String
+} from "@airtasker/spot";
 
 @endpoint({
   method: "POST",
@@ -179,11 +196,11 @@ class CreateUser {
   request(
     @headers
     headers: {
-      "Authorization": string
+      Authorization: String;
     },
     @pathParams
     pathParams: {
-      companyId: string
+      companyId: String;
     },
     @body body: CreateUserRequest
   ) {}
@@ -199,15 +216,15 @@ class GetUsers {
   request(
     @queryParams
     queryParams: {
-      search?: string
+      search?: String;
     }
   ) {}
   //...
 }
 
 interface CreateUserRequest {
-  firstName: string;
-  lastName: string;
+  firstName: String;
+  lastName: String;
 }
 ```
 
@@ -216,8 +233,14 @@ interface CreateUserRequest {
 Define request or response headers:
 
 ```TypeScript
-
-import { endpoint, request, response, headers, Integer } from "@airtasker/spot";
+import {
+  endpoint,
+  headers,
+  Int32,
+  request,
+  response,
+  String
+} from "@airtasker/spot";
 
 @endpoint({
   method: "GET",
@@ -228,8 +251,8 @@ class GetUsers {
   request(
     @headers
     headers: {
-      "Authorization": string,
-      "Accept-Encoding": string
+      Authorization: String;
+      "Accept-Encoding": String;
     }
   ) {}
 
@@ -237,7 +260,7 @@ class GetUsers {
   response(
     @headers
     headers: {
-      "Age": Integer
+      Age: Int32;
     }
     //...
   ) {}
@@ -250,7 +273,7 @@ class GetUsers {
 Define path parameters that appear in the `path` provided in `@endpoint()`. For example if the path is `/users/:id`, the endpoint method must define a matching property within the `@pathParams` decorated argument:
 
 ```TypeScript
-import { endpoint, request, pathParams } from "@airtasker/spot";
+import { endpoint, pathParams, request, String } from "@airtasker/spot";
 
 @endpoint({
   method: "GET",
@@ -261,7 +284,7 @@ class GetUser {
   request(
     @pathParams
     pathParams: {
-      id: string
+      id: String;
     }
     //...
   ) {}
@@ -276,7 +299,7 @@ class GetUser {
 Define query parameters:
 
 ```TypeScript
-import { endpoint, request, queryParams } from "@airtasker/spot";
+import { endpoint, queryParams, request, String } from "@airtasker/spot";
 
 @endpoint({
   method: "GET",
@@ -287,7 +310,7 @@ class GetUsers {
   request(
     @queryParams
     queryParams: {
-      search?: string
+      search?: String;
     }
     //...
   ) {}
