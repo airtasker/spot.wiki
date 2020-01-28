@@ -25,7 +25,7 @@ class Api {}
 
 Meta information must be defined only once and in the root contract file (see [Contract File Structure](#5-contract-file-structure)).
 
-For details and available configuration see [@api](Spot-available-methods#api).
+For details and available configuration see [@api](Spot-Syntax#api).
 
 ## 3. Endpoints
 
