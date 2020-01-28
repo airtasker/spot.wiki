@@ -41,7 +41,7 @@ class GetCompany {
 }
 ```
 
-For details and available configuration see [@endpoint](Spot-available-methods#endpoint).
+For details and available configuration see [@endpoint](Spot-Syntax#endpoint).
 
 ### Endpoint Request
 
@@ -90,7 +90,7 @@ interface CompanyBody {
 
 Only one `@request` can be defined for each endpoint.
 
-For details and available configuration see [@request](Spot-available-methods#request), [@headers](Spot-available-methods#headers), [@pathParams](Spot-available-methods#pathparams), [@body](Spot-available-methods#body).
+For details and available configuration see [@request](Spot-Syntax#request), [@headers](Spot-Syntax#headers), [@pathParams](Spot-Syntax#pathparams), [@body](Spot-Syntax#body).
 
 ### Endpoint Response
 
@@ -127,7 +127,7 @@ interface ErrorBody {
 }
 ```
 
-For details and available configuration see [@response](Spot-available-methods#response), [@headers](Spot-available-methods#headers), [@pathParams](Spot-available-methods#pathparams) and [@body](Spot-available-methods#body).
+For details and available configuration see [@response](Spot-Syntax#response), [@headers](Spot-Syntax#headers), [@pathParams](Spot-Syntax#pathparams) and [@body](Spot-Syntax#body).
 
 #### Default Response
 
@@ -169,7 +169,7 @@ interface GenericErrorBody {
 }
 ```
 
-For details see [@defaultResponse](Spot-available-methods#defaultResponse), [@headers](Spot-available-methods#headers), [@pathParams](Spot-available-methods#pathparams) and [@body](Spot-available-methods#body).
+For details see [@defaultResponse](Spot-Syntax#defaultResponse), [@headers](Spot-Syntax#headers), [@pathParams](Spot-Syntax#pathparams) and [@body](Spot-Syntax#body).
 
 ## 4. Types
 
