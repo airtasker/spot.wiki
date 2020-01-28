@@ -1,4 +1,3 @@
-# Spot Syntax
 - [@api](#api)
 - [@config](#config)
 - [@endpoint](#endpoint)
