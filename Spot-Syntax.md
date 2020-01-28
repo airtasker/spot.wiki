@@ -459,10 +459,10 @@ interface ApiError {
 | ---------- | --------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `null`     | The null value                                                              | `details: null`                                        | 
 | `String`   | A string value                                                              | `name: String`                                         |
-| `Number`   | A number value (alias for Float)                                            | `percentage: Number`                                   |
+| `Number`   | A floating point number (alias for `Float`)                                 | `percentage: Number`                                   |
 | `Float`    | A floating point number                                                     | `percentage: Float`                                    |
 | `Double`   | A double precision floating point number                                    | `percentage: Double`                                   |
-| `Integer`  | An integer value (alias for Int32)                                          | `age: Integer`                                         |
+| `Integer`  | An integer (alias for `Int32`)                                              | `age: Integer`                                         |
 | `Int32`    | A signed 32 bit integer                                                     | `age: Int32`                                           |
 | `Int64`    | A signed 64 bit integer                                                     | `numAtoms: Int64`                                      |
 | `boolean`  | A boolean value                                                             | `isAdmin: boolean`                                     |
