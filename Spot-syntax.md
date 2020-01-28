@@ -1,7 +1,16 @@
+# Spot Syntax
 - [@api](#api)
-- [@api](#api)
-- [@api](#api)
-- [@api](#api)
+- [@config](#config)
+- [@endpoint](#endpoint)
+- [@request](#request)
+- [@headers](#headers)
+- [@pathParams](#pathparams)
+- [@queryParams](#queryparams)
+- [@body](#body)
+- [@response](#response)
+- [@defaultResponse](#defaultresponse)
+- [Types](#types)
+- [Supported HTTP Methods](#supported-http-methods)
 
 ## `@api`
 
@@ -444,7 +453,7 @@ interface ApiError {
 }
 ```
 
-## Matcher Types
+## Types
 
 | Type       | Description                                                                 | Example                                                |
 | ---------- | --------------------------------------------------------------------------- | ------------------------------------------------------ |
