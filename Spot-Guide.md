@@ -1,5 +1,3 @@
-# Spot Guide
-
 1. [New Spot project](#1-new-spot-project)
 1. [Meta Information](#2-meta-information)
 1. [Endpoints](#3-endpoints)
