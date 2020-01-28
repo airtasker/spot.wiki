@@ -6,15 +6,55 @@ Define an API. This is required and must only be defined once:
 import { api } from "@airtasker/spot";
 
 /** My really cool API */
-@api({
-  name: "My API"
-})
+@api({ name: "My API" })
 class MyAPI {}
 ```
 
 | Field  | Description                                                                                                                                                                  |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name` | (**required**) Name of the API. Name of the providing service. The name must be unique to avoid clashes when working with multiple Spot contracts across different services. |
+
+## `@config`
+
+Global configuration used for the API. This should be only be defined once on the `@api` class:
+
+```TypeScript
+import { api, config } from "@airtasker/spot";
+
+/** My really cool API */
+@api({ name: "My API" })
+@config({
+  paramSerializationStrategy: {
+    query: {
+      array: "comma"
+    }
+  }
+})
+class MyAPI {}
+```
+
+| Field  | Description                                                                                                                                                                  |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `paramSerializationStrategy.query.array` | Serialization strategy for query parameter array values. This can be `ampersand` (default) or `comma` |
+
+#### Query parameter serialization strategies
+
+```TypeScript
+@endpoint({ ... })
+class AnEndpoint {
+  @request
+  request(
+    @queryParams
+    queryParams: {
+      id: Int32[]
+    }
+  ) {}
+}
+```
+
+For `id = [3,4,5]`:
+- **ampersand** (default): `?id=3&id=4&id=5`
+- **comma**: `?id=3,4,5`
 
 ## `@endpoint`
 
