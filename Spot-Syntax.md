@@ -10,6 +10,7 @@
 - [@defaultResponse](#defaultresponse)
 - [Types](#types)
 - [Supported HTTP Methods](#supported-http-methods)
+- [Documentation](#documentation)
 
 ## `@api`
 
@@ -18,7 +19,6 @@ Define an API. This is required and must only be defined once:
 ```TypeScript
 import { api } from "@airtasker/spot";
 
-/** My really cool API */
 @api({ name: "My API" })
 class MyAPI {}
 ```
@@ -475,3 +475,82 @@ interface ApiError {
 ## Supported HTTP Methods
 
 `GET, POST, PUT, PATCH, DELETE`
+
+## Documentation
+Documentation is provided via JSDoc. These are used where appropriate when generating other document formats such as OpenAPI:
+
+```TypeScript
+✅ /** Description */
+
+✅ /**
+    * Description
+    */
+
+🚫 // Description
+
+🚫 /* Description */
+```  
+
+```TypeScript
+import {
+  api,
+  body,
+  endpoint,
+  headers,
+  Int32,
+  pathParams,
+  queryParams,
+  request,
+  response,
+  securityHeader,
+  String
+} from "@airtasker/spot";
+
+/** My API description */
+@api({ name: "My API" })
+class MyAPI {
+  /** Security header description */
+  @securityHeader
+  "security-header": String;
+}
+
+/** My endpoint description */
+@endpoint({
+  method: "GET",
+  path: "/users/:id/posts"
+})
+class MyEndpoint {
+  @request
+  request(
+    @pathParams
+    pathParams: {
+      /** Id path param description */
+      id: Int32;
+    },
+    @queryParams
+    queryParams: {
+      /** Visible query param description */
+      visible?: boolean;
+    },
+    @headers
+    headers: {
+      /** My header description */
+      "X-My-Header": String;
+    }
+  ) {}
+
+  /** Ok response description */
+  @response({ status: 200 })
+  okResponse(
+    @body
+    body: ResponseBodyType
+  ) {}
+}
+
+/** Response body type description */
+interface ResponseBodyType {
+  /** Property description */
+  property: String;
+}
+
+```
