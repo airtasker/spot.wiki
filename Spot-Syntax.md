@@ -1,4 +1,5 @@
 - [@api](#api)
+- [@securityHeader](#securityheader)
 - [@config](#config)
 - [@endpoint](#endpoint)
 - [@request](#request)
@@ -26,6 +27,22 @@ class MyAPI {}
 | Field  | Description                                                                                                                                                                  |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name` | (**required**) Name of the API. Name of the providing service. The name must be unique to avoid clashes when working with multiple Spot contracts across different services. |
+
+## `@securityHeader`
+
+Define a global security header. This should be used within an `@api` class:
+
+```TypeScript
+import { api, securityHeader, String } from "@airtasker/spot";
+
+@api({ name: "My API" })
+class MyAPI {
+  @securityHeader
+  "security-header": String;
+}
+```
+
+Security headers can only be string types.
 
 ## `@config`
 
