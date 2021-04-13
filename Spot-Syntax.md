@@ -12,6 +12,8 @@
 - [Types](#types)
 - [Supported HTTP Methods](#supported-http-methods)
 - [Documentation](#documentation)
+- OpenAPI
+  - Servers: [@oa3sesrver & @oa3serverVariables](#openapi-3-servers)
 
 ## `@api`
 
@@ -569,5 +571,42 @@ interface ResponseBodyType {
   /** Property description */
   property: String;
 }
+```
 
+## OpenAPI 3 Servers
+
+Define an OpenAPI 3 Server. This may be defined multiple times:
+
+```TypeScript
+import { api, oa3server, oa3serverVariables } from "@airtasker/spot";
+
+@api({
+  name: "My API",
+  version: "1"
+})
+class Api {
+  /**
+   * The production API server
+   */
+  @oa3server({ url: "https://{username}.gigantic-server.com:{port}/{basePath}" })
+  productionServer(
+    @oa3serverVariables
+    variables: {
+      /**
+       * this value is assigned by the service provider, in this example `gigantic-server.com`
+       * 
+       * @default "demo"
+       */
+      username: String,
+      /**
+       * @default "8443"
+       */
+      port: "8443" | "443",
+      /**
+       * @default "v2"
+       */
+      basePath: String
+    }
+  ) {}
+}
 ```
