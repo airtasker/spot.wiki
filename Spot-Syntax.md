@@ -495,7 +495,7 @@ interface ApiError {
 
 Attributes can be marked as optional using TypeScript's standard optional `?` token:
 
-```
+```TypeScript
 @body
 body: {
   firstName: String;
