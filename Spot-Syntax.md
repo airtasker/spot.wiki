@@ -489,7 +489,20 @@ interface ApiError {
 | Constant   | An exact value                                                              | `role: "admin"`                                        |
 | Union      | One-of                                                                      | `role: "admin" \| "member"`, `param: string \| number` |
 | Array      | Collection                                                                  | `nicknames: String[]`                                  |
-| Object     | An object                                                                   | `person: { firstName: String; lastName: String }`      |
+| Object     | An object                                                                   | `person: { firstName: String; lastName: String; }`      |
+
+### Optionality
+
+Attributes can be marked as optional using TypeScript's standard optional `?` token:
+
+```
+@body
+body: {
+  firstName: String;
+  lastName: String;
+  middleName?: String; // optional
+}
+```
 
 ## Supported HTTP Methods
 
