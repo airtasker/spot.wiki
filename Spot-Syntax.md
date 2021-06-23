@@ -200,7 +200,7 @@ interface ApiErrorResponse {
 
 | Field    | Description                                              |
 | -------- | -------------------------------------------------------- |
-| `method` | (**required**) [HTTP method](#suppported-http-methods)   |
+| `method` | (**required**) [HTTP method](#supported-http-methods)   |
 | `path`   | (**required**) URL path                                  |
 | `tags`   | List of tags used for endpoint grouping in documentation |
 
@@ -506,7 +506,7 @@ body: {
 
 ## Supported HTTP Methods
 
-`GET, POST, PUT, PATCH, DELETE`
+`HEAD, GET, POST, PUT, PATCH, DELETE`
 
 ## Documentation
 Documentation is provided via JSDoc. These are used where appropriate when generating other document formats such as OpenAPI:
